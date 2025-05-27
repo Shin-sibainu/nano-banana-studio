@@ -1,0 +1,16 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  images: { unoptimized: true },
+  webpack: (config, { dev, isServer }) => {
+    // Disable webpack caching in development to prevent cache-related errors
+    if (dev) {
+      config.cache = false;
+    }
+    return config;
+  },
+};
+
+module.exports = nextConfig;
