@@ -3,144 +3,458 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, Github, FileVideo2 } from "lucide-react";
+import {
+  Check,
+  Github,
+  FileVideo2,
+  Zap,
+  Crown,
+  Rocket,
+  Star,
+  ArrowRight,
+  Clock,
+  Shield,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import Link from "next/link";
 
 const pricingPlans = [
   {
-    name: "GitHubリポジトリ",
-    description: "Speed Buildスターターキットの完全なリポジトリへのアクセス",
-    price: "$49",
+    name: "スターター",
+    description: "個人開発者・小規模チーム向け",
+    price: "無料",
+    originalPrice: null,
     popular: false,
     features: [
-      "Next.js App Router完全スターターコード",
-      "Supabase認証・データベース設定",
-      "Stripeサブスクリプション連携",
-      "shadcnコンポーネントによるレスポンシブUI",
-      "ダークモード対応",
-      "TypeScript設定",
-      "すぐに使えるアニメーション",
-      "クリーンで本番環境対応のアーキテクチャ",
-      "一括払い、生涯アップデート",
+      "🚀 基本テンプレート",
+      "📚 ドキュメント",
+      "🎨 10個のコンポーネント",
+      "💻 Next.js + TypeScript",
+      "🌙 ダークモード対応",
+      "📱 レスポンシブデザイン",
+      "🔧 基本設定ファイル",
+      "📖 セットアップガイド",
     ],
-    icon: <Github className="h-6 w-6" />,
-    cta: "リポジトリへアクセス",
+    icon: <Rocket className="h-6 w-6" />,
+    cta: "無料で始める",
+    ctaVariant: "outline" as const,
+    gradient: "from-blue-500 to-cyan-500",
+    bgGradient: "from-blue-500/5 to-cyan-500/5",
+    borderColor: "border-blue-500/20",
   },
   {
-    name: "完全パッケージ",
-    description: "リポジトリアクセス + 包括的な動画講座",
-    price: "$99",
+    name: "プロ",
+    description: "本格的なMVP開発に最適",
+    price: "¥9,800",
+    originalPrice: "¥19,800",
     popular: true,
     features: [
-      "GitHubリポジトリの全機能",
-      "5時間以上の詳細な動画解説",
-      "ステップバイステップの実装ガイド",
-      "高度なカスタマイズチュートリアル",
-      "パフォーマンス最適化戦略",
-      "デプロイメントワークフロー",
-      "実践的なプロジェクト実装",
-      "アーキテクチャ設計原則",
-      "メールサポート",
+      "✨ 全てのスターター機能",
+      "🔐 Supabase認証・DB完備",
+      "💳 Stripe決済システム",
+      "🎨 50+ プレミアムコンポーネント",
+      "📊 ダッシュボードテンプレート",
+      "🔒 セキュリティ設定済み",
+      "⚡ パフォーマンス最適化",
+      "🎬 5時間の動画解説",
+      "📧 メールサポート",
+      "🔄 生涯アップデート",
     ],
-    icon: <FileVideo2 className="h-6 w-6" />,
-    cta: "完全パッケージを入手",
+    icon: <Crown className="h-6 w-6" />,
+    cta: "今すぐ購入",
+    ctaVariant: "default" as const,
+    gradient: "from-orange-500 to-red-500",
+    bgGradient: "from-orange-500/10 to-red-500/10",
+    borderColor: "border-orange-500/30",
+  },
+  {
+    name: "エンタープライズ",
+    description: "大規模チーム・企業向け",
+    price: "¥29,800",
+    originalPrice: "¥59,800",
+    popular: false,
+    features: [
+      "🌟 全てのプロ機能",
+      "👥 チーム管理機能",
+      "🏢 マルチテナント対応",
+      "📈 高度な分析機能",
+      "🔧 カスタムコンポーネント",
+      "🎯 A/Bテスト機能",
+      "📊 レポート機能",
+      "🔐 エンタープライズセキュリティ",
+      "📞 優先サポート",
+      "🎓 1対1コンサルティング",
+    ],
+    icon: <Zap className="h-6 w-6" />,
+    cta: "お問い合わせ",
+    ctaVariant: "outline" as const,
+    gradient: "from-purple-500 to-pink-500",
+    bgGradient: "from-purple-500/5 to-pink-500/5",
+    borderColor: "border-purple-500/20",
+  },
+];
+
+const testimonials = [
+  {
+    text: "開発時間が90%短縮されました！",
+    author: "田中太郎",
+    role: "スタートアップCTO",
+    avatar: "👨‍💼",
+    gradient: "from-blue-500 to-cyan-500",
+  },
+  {
+    text: "1週間でMVPをリリースできました",
+    author: "佐藤美咲",
+    role: "フリーランス開発者",
+    avatar: "👩‍💻",
+    gradient: "from-green-500 to-emerald-500",
+  },
+  {
+    text: "コードの品質が素晴らしい",
+    author: "山田健一",
+    role: "シニアエンジニア",
+    avatar: "👨‍🔬",
+    gradient: "from-purple-500 to-pink-500",
   },
 ];
 
 export function PricingSection() {
-  const [annualBilling, setAnnualBilling] = useState(true);
   const router = useRouter();
 
   return (
-    <section id="pricing" className="py-20 md:py-28">
-      <div className="container max-w-6xl px-4 mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 font-heading">
-            シンプルで透明な料金プラン
-          </h2>
-          <p className="text-muted-foreground text-lg">
-            ニーズに合わせたプランをお選びください。どちらのオプションでも、
-            開発時間を数週間短縮できる高品質なスターターコードにアクセスできます。
-          </p>
-        </div>
+    <section id="pricing" className="py-20 md:py-32 relative overflow-hidden">
+      <div className="container max-w-7xl px-4 mx-auto relative z-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center max-w-4xl mx-auto mb-20"
+        >
+          <div className="inline-flex items-center px-4 py-2 mb-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
+            <Star className="h-4 w-4 text-orange-500 mr-2" />
+            <span className="text-sm font-semibold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+              特別価格で提供中
+            </span>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 font-heading">
+            <span className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
+              開発時間を
+            </span>
+            <br />
+            <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
+              90%短縮
+            </span>
+          </h2>
+
+          <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
+            数週間かかる開発を数時間に短縮。プロダクション対応のテンプレートで、
+            <br />
+            <span className="font-semibold text-foreground">
+              今日からMVP開発を始められます
+            </span>
+          </p>
+
+          {/* Quick Stats */}
+          <div className="flex flex-wrap justify-center gap-8 mb-8">
+            {[
+              { icon: Clock, value: "5分", label: "セットアップ時間" },
+              { icon: Rocket, value: "90%", label: "開発時間短縮" },
+              { icon: Shield, value: "100%", label: "本番対応" },
+            ].map((stat, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, delay: 0.2 + index * 0.1 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="flex items-center justify-center w-12 h-12 mx-auto mb-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full">
+                  <stat.icon className="h-6 w-6" />
+                </div>
+                <div className="text-2xl font-bold text-orange-500">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  {stat.label}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-20">
           {pricingPlans.map((plan, i) => (
-            <motion.div 
+            <motion.div
               key={i}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: i * 0.1 }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
               viewport={{ once: true }}
               whileHover={{
-                scale: 1.03,
-                y: -5,
-                transition: { duration: 0.2 }
+                scale: plan.popular ? 1.05 : 1.03,
+                y: -10,
+                transition: { duration: 0.2 },
               }}
+              className="group relative"
             >
-              <Card className={`border shadow-sm h-full ${plan.popular ? 'border-primary shadow-lg relative' : ''}`}>
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
-                    人気プラン
-                  </div>
-                )}
-                
-                <CardHeader className={plan.popular ? 'pt-8' : ''}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className={`p-2 rounded-full bg-primary/10 ${plan.popular ? 'text-primary' : ''}`}>
+              {/* Popular Badge */}
+              {plan.popular && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                  className="absolute -top-3 left-1/3 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-bold px-6 py-2 rounded-full shadow-lg z-30"
+                >
+                  🔥 人気No.1
+                </motion.div>
+              )}
+
+              <Card
+                className={`border-2 ${plan.borderColor} bg-gradient-to-br ${plan.bgGradient} backdrop-blur-sm h-full relative overflow-hidden shadow-lg`}
+              >
+                {/* Gradient overlay on hover */}
+                <div
+                  className={`absolute inset-0 bg-gradient-to-br ${plan.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                ></div>
+
+                <CardHeader className="relative z-10 pt-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div
+                      className={`p-3 rounded-xl bg-gradient-to-br ${plan.gradient} text-white group-hover:scale-110 transition-transform duration-300`}
+                    >
                       {plan.icon}
                     </div>
-                    <CardTitle>{plan.name}</CardTitle>
+                    <div>
+                      <CardTitle className="text-xl font-bold">
+                        {plan.name}
+                      </CardTitle>
+                      <CardDescription className="text-sm">
+                        {plan.description}
+                      </CardDescription>
+                    </div>
                   </div>
-                  <CardDescription>{plan.description}</CardDescription>
+
+                  <div className="mb-6">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-bold">{plan.price}</span>
+                      {plan.originalPrice && (
+                        <span className="text-lg text-muted-foreground line-through">
+                          {plan.originalPrice}
+                        </span>
+                      )}
+                    </div>
+                    {plan.originalPrice && (
+                      <div className="text-sm text-green-600 font-semibold">
+                        50%オフ 期間限定
+                      </div>
+                    )}
+                  </div>
                 </CardHeader>
-                
-                <CardContent>
-                  <div className="mb-4">
-                    <span className="text-4xl font-bold">{plan.price}</span>
-                    <span className="text-muted-foreground"> 一括払い</span>
-                  </div>
-                  
+
+                <CardContent className="relative z-10">
                   <ul className="space-y-3 mb-6">
                     {plan.features.map((feature, i) => (
-                      <li key={i} className="flex gap-2 items-start">
-                        <Check className="h-4 w-4 text-emerald-500 mt-1" />
-                        <span className={i < 4 ? "font-medium" : "text-muted-foreground"}>{feature}</span>
-                      </li>
+                      <motion.li
+                        key={i}
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: 0.5 + i * 0.05 }}
+                        viewport={{ once: true }}
+                        className="flex gap-3 items-start group-hover:text-foreground transition-colors duration-300"
+                      >
+                        <Check className="h-4 w-4 text-emerald-500 mt-1 flex-shrink-0" />
+                        <span className="text-sm font-medium">{feature}</span>
+                      </motion.li>
                     ))}
                   </ul>
                 </CardContent>
-                
-                <CardFooter>
-                  <Button 
-                    size="lg" 
-                    className="w-full" 
-                    variant={plan.popular ? "default" : "outline"}
-                    onClick={() => {
-                      router.push('/dashboard');
-                    }}
+
+                <CardFooter className="relative z-10">
+                  <Button
+                    size="lg"
+                    className={`w-full gap-2 transition-all duration-300 ${
+                      plan.popular
+                        ? "bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl"
+                        : ""
+                    }`}
+                    variant={plan.ctaVariant}
+                    asChild
                   >
-                    {plan.cta}
+                    <Link
+                      href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      無料で早期予約する
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
                   </Button>
                 </CardFooter>
+
+                {/* Hover effect border */}
+                <div
+                  className={`absolute inset-0 rounded-lg bg-gradient-to-r ${plan.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300 -z-10`}
+                ></div>
               </Card>
             </motion.div>
           ))}
         </div>
-        
-        <div className="mt-20 text-center">
-          <div className="inline-block px-4 py-3 bg-muted/50 rounded-lg border">
-            <h3 className="font-medium mb-1">カスタムソリューションが必要ですか？</h3>
-            <p className="text-sm text-muted-foreground mb-3">
-              コンサルティングやカスタム実装サービスも提供しています。
-            </p>
-            <Button asChild variant="outline" size="sm">
-              <Link href="mailto:contact@speedbuild.dev">お問い合わせ</Link>
-            </Button>
+
+        {/* Testimonials */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <h3 className="text-2xl font-bold mb-8">開発者の声</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="group"
+              >
+                <Card className="relative overflow-hidden border-border/50 bg-background/50 backdrop-blur-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300 h-full">
+                  {/* Background Effects */}
+                  <div className="absolute inset-0 -z-10">
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-br from-${
+                        testimonial.gradient.split(" ")[1]
+                      }/5 to-${
+                        testimonial.gradient.split(" ")[3]
+                      }/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                    ></div>
+                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:16px_16px]"></div>
+                  </div>
+
+                  <CardContent className="p-6 text-center relative z-10">
+                    {/* Avatar */}
+                    <div className="relative mb-4">
+                      <div
+                        className={`absolute inset-0 rounded-full blur-lg opacity-0 group-hover:opacity-30 transition-opacity duration-300 bg-gradient-to-r ${testimonial.gradient}`}
+                      ></div>
+                      <div
+                        className={`relative w-16 h-16 mx-auto rounded-full flex items-center justify-center transition-all duration-300 group-hover:bg-gradient-to-r group-hover:text-white bg-muted ${testimonial.gradient}`}
+                      >
+                        <span className="text-2xl group-hover:scale-110 transition-transform duration-200">
+                          {testimonial.avatar}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Quote */}
+                    <p className="text-sm mb-4 italic text-muted-foreground group-hover:text-foreground transition-colors duration-300">
+                      &ldquo;{testimonial.text}&rdquo;
+                    </p>
+
+                    {/* Author Info */}
+                    <div className="text-sm">
+                      <div className="font-semibold group-hover:text-foreground transition-colors duration-300">
+                        {testimonial.author}
+                      </div>
+                      <div className="text-muted-foreground group-hover:text-muted-foreground/80 transition-colors duration-300">
+                        {testimonial.role}
+                      </div>
+                    </div>
+
+                    {/* Badge */}
+                    <div className="mt-4">
+                      <div
+                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-all duration-300 bg-gradient-to-r ${testimonial.gradient.replace(
+                          "500",
+                          "500/10"
+                        )} border-${testimonial.gradient.split(" ")[1]}/20`}
+                      >
+                        <span className="text-lg">⭐</span>
+                        認定ユーザー
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
           </div>
-        </div>
+        </motion.div>
+
+        {/* Custom Solution CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          viewport={{ once: true }}
+          className="text-center"
+        >
+          <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-2xl p-8 md:p-12 max-w-4xl mx-auto">
+            <h3 className="text-2xl md:text-3xl font-bold mb-4">
+              カスタムソリューションが必要ですか？
+            </h3>
+            <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+              大規模プロジェクトや特別な要件がある場合は、
+              専門チームがカスタムソリューションを提供いたします。
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button asChild variant="outline" size="lg" className="border-2">
+                <Link href="mailto:contact@speedbuild.dev">お問い合わせ</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
+              >
+                <Link href="/consultation">無料相談を予約</Link>
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Background Effects */}
+      <div className="absolute inset-0 -z-10 overflow-hidden w-full h-full">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:32px_32px] w-full h-full"></div>
+        <motion.div
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.1, 0.2, 0.1],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/3 -right-1/3 h-[500px] w-[500px] rounded-full bg-gradient-to-br from-orange-500/20 to-red-500/20 blur-[100px]"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.1, 0.15, 0.1],
+          }}
+          transition={{
+            duration: 12,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2,
+          }}
+          className="absolute bottom-1/3 -left-1/3 h-[400px] w-[400px] rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 blur-[100px]"
+        />
       </div>
     </section>
   );
