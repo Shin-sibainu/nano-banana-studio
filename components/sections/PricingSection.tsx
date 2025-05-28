@@ -53,8 +53,8 @@ const pricingPlans = [
   {
     name: "プロ",
     description: "本格的なMVP開発に最適",
-    price: "¥9,800",
-    originalPrice: "¥19,800",
+    price: "¥34,800",
+    originalPrice: "¥49,800",
     popular: true,
     features: [
       "✨ 全てのスターター機能",
@@ -78,8 +78,8 @@ const pricingPlans = [
   {
     name: "エンタープライズ",
     description: "大規模チーム・企業向け",
-    price: "¥29,800",
-    originalPrice: "¥59,800",
+    price: "¥104,800",
+    originalPrice: "¥149,800",
     popular: false,
     features: [
       "🌟 全てのプロ機能",
@@ -258,7 +258,7 @@ export function PricingSection() {
                     </div>
                     {plan.originalPrice && (
                       <div className="text-sm text-green-600 font-semibold">
-                        50%オフ 期間限定
+                        30%オフ 期間限定
                       </div>
                     )}
                   </div>
