@@ -220,10 +220,10 @@ export function BenefitsSection() {
               rotate: -1,
               transition: { duration: 0.3 },
             }}
-            className="relative rounded-2xl border-2 border-border/50 shadow-2xl overflow-hidden bg-gradient-to-br from-background via-background to-muted/30"
+            className="relative rounded-2xl border-2 border-border/50 shadow-2xl bg-gradient-to-br from-background via-background to-muted/30"
           >
             {/* Browser Chrome */}
-            <div className="flex items-center gap-2 p-4 border-b border-border/30 bg-muted/30">
+            <div className="flex items-center gap-2 p-4 border-b border-border/30 bg-muted/30 rounded-t-2xl">
               <div className="flex gap-1.5">
                 <div className="h-3 w-3 rounded-full bg-red-500"></div>
                 <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
@@ -237,7 +237,7 @@ export function BenefitsSection() {
             </div>
 
             {/* Dashboard Preview */}
-            <div className="p-6 space-y-4 h-[400px]">
+            <div className="p-6 space-y-4 h-[400px] overflow-hidden rounded-b-2xl">
               <div className="flex items-center justify-between">
                 <div className="space-y-2">
                   <div className="h-6 bg-gradient-to-r from-orange-500 to-red-500 rounded w-40"></div>
@@ -273,10 +273,10 @@ export function BenefitsSection() {
             </div>
 
             {/* Floating badges */}
-            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
+            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg z-30">
               ✅ 本番対応
             </div>
-            <div className="absolute -bottom-3 -left-3 bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
+            <div className="absolute -bottom-3 -left-3 bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg z-30">
               ⚡ 爆速開発
             </div>
           </motion.div>
@@ -288,23 +288,25 @@ export function BenefitsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           viewport={{ once: true }}
-          className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-2xl border-2 border-border/50 p-8 md:p-12"
+          className="bg-gradient-to-br from-muted/30 to-muted/10 rounded-2xl border-2 border-border/50 p-4 md:p-8 lg:p-12"
         >
-          <div className="text-center mb-12">
-            <h3 className="text-3xl md:text-4xl font-bold mb-4 font-heading">
+          <div className="text-center mb-8 md:mb-12">
+            <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4 font-heading">
               <span className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
                 従来の開発 vs
               </span>
+              <br className="md:hidden" />
               <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
                 SpeedBuild
               </span>
             </h3>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-muted-foreground text-base md:text-lg">
               開発時間の劇的な短縮を実現
             </p>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop Table */}
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border/50">
@@ -352,26 +354,88 @@ export function BenefitsSection() {
             </table>
           </div>
 
-          <div className="mt-12 text-center">
-            <div className="inline-flex items-center gap-4 p-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-xl">
-              <div className="text-4xl">🚀</div>
-              <div className="text-left">
-                <div className="font-bold text-lg">総合的な開発時間短縮</div>
-                <div className="text-muted-foreground">3-4週間 → 1-2日間</div>
+          {/* Mobile/Tablet Cards */}
+          <div className="lg:hidden space-y-4">
+            {comparisonData.map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
+                viewport={{ once: true }}
+                className="bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl p-4 md:p-6 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="flex flex-col space-y-3">
+                  {/* Category */}
+                  <div className="text-center md:text-left">
+                    <h4 className="font-bold text-lg text-foreground mb-2">
+                      {item.category}
+                    </h4>
+                  </div>
+
+                  {/* Comparison Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Traditional */}
+                    <div className="text-center p-3 bg-muted/30 rounded-lg">
+                      <div className="text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wide">
+                        従来の方法
+                      </div>
+                      <div className="text-sm font-medium text-muted-foreground">
+                        {item.traditional}
+                      </div>
+                    </div>
+
+                    {/* SpeedBuild */}
+                    <div className="text-center p-3 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-lg">
+                      <div className="text-xs font-semibold text-orange-600 mb-1 uppercase tracking-wide">
+                        SpeedBuild
+                      </div>
+                      <div className="text-sm font-semibold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
+                        {item.speedBuild}
+                      </div>
+                    </div>
+
+                    {/* Improvement */}
+                    <div className="text-center p-3 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-lg">
+                      <div className="text-xs font-semibold text-green-600 mb-1 uppercase tracking-wide">
+                        改善効果
+                      </div>
+                      <div className="text-sm font-bold bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">
+                        {item.improvement}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-8 md:mt-12 text-center">
+            <div className="inline-flex flex-col md:flex-row items-center gap-4 p-4 md:p-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-xl">
+              <div className="text-3xl md:text-4xl">🚀</div>
+              <div className="text-center md:text-left">
+                <div className="font-bold text-base md:text-lg">
+                  総合的な開発時間短縮
+                </div>
+                <div className="text-muted-foreground text-sm md:text-base">
+                  3-4週間 → 1-2日間
+                </div>
               </div>
-              <div className="text-right">
-                <div className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
+              <div className="text-center md:text-right">
+                <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
                   90%
                 </div>
-                <div className="text-sm text-muted-foreground">短縮</div>
+                <div className="text-xs md:text-sm text-muted-foreground">
+                  短縮
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-8 text-center">
+          <div className="mt-6 md:mt-8 text-center">
             <Button
               size="lg"
-              className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
+              className="w-full md:w-auto gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               asChild
             >
               <Link
