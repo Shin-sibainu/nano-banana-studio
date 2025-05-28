@@ -1,0 +1,502 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Supabase認証 Next.js App Router 実装ガイド
+
+このルールは、Next.js App RouterでSupabase認証を実装する際のベストプラクティスを定義します。
+
+## 必要なパッケージ
+
+```bash
+npm install @supabase/supabase-js @supabase/ssr
+```
+
+## 環境変数設定
+
+### .env.local
+```env
+NEXT_PUBLIC_SUPABASE_URL=<your_supabase_project_url>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<your_supabase_anon_key>
+```
+
+## Supabaseクライアント設定
+
+### クライアントコンポーネント用クライアント
+```typescript
+// utils/supabase/client.ts
+import { createBrowserClient } from '@supabase/ssr'
+
+export function createClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
+```
+
+### サーバーコンポーネント用クライアント
+```typescript
+// utils/supabase/server.ts
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+
+export async function createClient() {
+  const cookieStore = await cookies()
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            )
+          } catch {
+            // The `setAll` method was called from a Server Component.
+            // This can be ignored if you have middleware refreshing
+            // user sessions.
+          }
+        },
+      },
+    }
+  )
+}
+```
+
+## ミドルウェア設定
+
+### middleware.ts
+```typescript
+// middleware.ts
+import { type NextRequest } from 'next/server'
+import { updateSession } from '@/utils/supabase/middleware'
+
+export async function middleware(request: NextRequest) {
+  return await updateSession(request)
+}
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
+}
+```
+
+### ミドルウェアヘルパー
+```typescript
+// utils/supabase/middleware.ts
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
+
+export async function updateSession(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({
+    request,
+  })
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          supabaseResponse = NextResponse.next({
+            request,
+          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+
+  // IMPORTANT: Avoid writing any logic between createServerClient and
+  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
+  // issues with users being randomly logged out.
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (
+    !user &&
+    !request.nextUrl.pathname.startsWith('/login') &&
+    !request.nextUrl.pathname.startsWith('/auth')
+  ) {
+    // no user, potentially respond by redirecting the user to the login page
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return NextResponse.redirect(url)
+  }
+
+  // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're
+  // creating a new response object with NextResponse.next() make sure to:
+  // 1. Pass the request in it, like so:
+  //    const myNewResponse = NextResponse.next({ request })
+  // 2. Copy over the cookies, like so:
+  //    myNewResponse.cookies.setAll(supabaseResponse.cookies.getAll())
+  // 3. Change the myNewResponse object instead of the supabaseResponse object
+
+  return supabaseResponse
+}
+```
+
+## 認証フロー実装
+
+### ログインページ
+```typescript
+// app/login/page.tsx
+import { login, signup } from './actions'
+
+export default function LoginPage() {
+  return (
+    <form>
+      <label htmlFor="email">Email:</label>
+      <input id="email" name="email" type="email" required />
+      <label htmlFor="password">Password:</label>
+      <input id="password" name="password" type="password" required />
+      <button formAction={login}>Log in</button>
+      <button formAction={signup}>Sign up</button>
+    </form>
+  )
+}
+```
+
+### ログインアクション
+```typescript
+// app/login/actions.ts
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
+
+export async function login(formData: FormData) {
+  const supabase = await createClient()
+
+  // type-casting here for convenience
+  // in practice, you should validate your inputs
+  const data = {
+    email: formData.get('email') as string,
+    password: formData.get('password') as string,
+  }
+
+  const { error } = await supabase.auth.signInWithPassword(data)
+
+  if (error) {
+    redirect('/error')
+  }
+
+  revalidatePath('/', 'layout')
+  redirect('/account')
+}
+
+export async function signup(formData: FormData) {
+  const supabase = await createClient()
+
+  // type-casting here for convenience
+  // in practice, you should validate your inputs
+  const data = {
+    email: formData.get('email') as string,
+    password: formData.get('password') as string,
+  }
+
+  const { error } = await supabase.auth.signUp(data)
+
+  if (error) {
+    redirect('/error')
+  }
+
+  revalidatePath('/', 'layout')
+  redirect('/account')
+}
+```
+
+### 認証確認ルートハンドラー
+```typescript
+// app/auth/confirm/route.ts
+import { type EmailOtpType } from '@supabase/supabase-js'
+import { type NextRequest } from 'next/server'
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const token_hash = searchParams.get('token_hash')
+  const type = searchParams.get('type') as EmailOtpType | null
+  const next = searchParams.get('next') ?? '/'
+
+  if (token_hash && type) {
+    const supabase = await createClient()
+
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash,
+    })
+
+    if (!error) {
+      // redirect user to specified redirect URL or root of app
+      redirect(next)
+    }
+  }
+
+  // redirect the user to an error page with some instructions
+  redirect('/error')
+}
+```
+
+## 保護されたページの実装
+
+### プライベートページ
+```typescript
+// app/private/page.tsx
+import { redirect } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
+
+export default async function PrivatePage() {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase.auth.getUser()
+
+  if (error || !data?.user) {
+    redirect('/login')
+  }
+
+  return <p>Hello {data.user.email}</p>
+}
+```
+
+### 認証ヘルパー関数
+```typescript
+// lib/auth/utils.ts
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
+
+export async function getCurrentUser() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  return user
+}
+
+export async function requireAuth() {
+  const user = await getCurrentUser()
+  if (!user) {
+    redirect('/login')
+  }
+  return user
+}
+
+export async function getSession() {
+  const supabase = await createClient()
+  const { data: { session } } = await supabase.auth.getSession()
+  return session
+}
+```
+
+## ログアウト機能
+
+### ログアウトアクション
+```typescript
+// lib/actions/auth.ts
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
+
+export async function signOut() {
+  const supabase = await createClient()
+  await supabase.auth.signOut()
+  revalidatePath('/', 'layout')
+  redirect('/login')
+}
+```
+
+### ログアウトボタン
+```typescript
+// components/auth/SignOutButton.tsx
+import { signOut } from '@/lib/actions/auth'
+
+export function SignOutButton() {
+  return (
+    <form action={signOut}>
+      <button type="submit">
+        ログアウト
+      </button>
+    </form>
+  )
+}
+```
+
+## クライアントサイドでの認証
+
+### 認証プロバイダー
+```typescript
+// components/providers/AuthProvider.tsx
+'use client'
+
+import { createContext, useContext, useEffect, useState } from 'react'
+import { createClient } from '@/utils/supabase/client'
+import type { User } from '@supabase/supabase-js'
+
+type AuthContextType = {
+  user: User | null
+  loading: boolean
+}
+
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+})
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const supabase = createClient()
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      setUser(user)
+      setLoading(false)
+    }
+
+    getUser()
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        setUser(session?.user ?? null)
+        setLoading(false)
+      }
+    )
+
+    return () => subscription.unsubscribe()
+  }, [supabase.auth])
+
+  return (
+    <AuthContext.Provider value={{ user, loading }}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export const useAuth = () => {
+  const context = useContext(AuthContext)
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return context
+}
+```
+
+## セキュリティのベストプラクティス
+
+### 重要な原則
+1. **サーバーサイドでは常に `getUser()` を使用**
+   - `getSession()` はサーバーサイドで信頼しない
+   - `getUser()` は毎回Supabase Auth serverに検証リクエストを送信
+
+2. **Cookieの適切な処理**
+   - ミドルウェアでトークンの自動更新
+   - サーバーコンポーネントでのCookie読み取り
+
+3. **認証状態の検証**
+```typescript
+// ❌ 悪い例：サーバーサイドでgetSession()を使用
+const { data: { session } } = await supabase.auth.getSession()
+if (session) {
+  // これは安全ではない
+}
+
+// ✅ 良い例：サーバーサイドでgetUser()を使用
+const { data: { user }, error } = await supabase.auth.getUser()
+if (error || !user) {
+  redirect('/login')
+}
+```
+
+## RLS（Row Level Security）との統合
+
+### データアクセス関数
+```typescript
+// lib/dal/posts.ts
+import 'server-only'
+import { cache } from 'react'
+import { createClient } from '@/utils/supabase/server'
+
+export const getUserPosts = cache(async () => {
+  const supabase = await createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('認証が必要です')
+
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data
+})
+
+export const createPost = async (title: string, content: string) => {
+  const supabase = await createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('認証が必要です')
+
+  const { data, error } = await supabase
+    .from('posts')
+    .insert([
+      { title, content, user_id: user.id }
+    ])
+    .select()
+
+  if (error) throw error
+  return data[0]
+}
+```
+
+## エラーハンドリング
+
+### 認証エラーページ
+```typescript
+// app/error/page.tsx
+export default function ErrorPage() {
+  return (
+    <div>
+      <h1>認証エラー</h1>
+      <p>ログインに失敗しました。再度お試しください。</p>
+      <a href="/login">ログインページに戻る</a>
+    </div>
+  )
+}
+```
+
+## まとめ
+
+- サーバーサイドでは必ず `getUser()` を使用してセキュリティを確保
+- ミドルウェアでトークンの自動更新を実装
+- Server Actionsを使用してフォーム処理を行う
+- RLSと組み合わせてデータアクセスを制御
+- 適切なエラーハンドリングを実装
+
+
