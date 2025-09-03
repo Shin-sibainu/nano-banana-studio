@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { createCheckoutSession } from "@/app/actions/stripe";
+import { getStripe } from "@/lib/stripe/client";
+import { AuthDialog } from "@/components/AuthDialog";
+import { createClient } from "@/lib/supabase/client";
 import {
   Check,
   Github,
@@ -28,45 +32,57 @@ import Link from "next/link";
 
 const pricingPlans = [
   {
-    name: "スターター",
-    description: "個人開発者・小規模チーム向け",
-    price: "無料",
+    name: "テンプレートのみ",
+    description: "すぐに開発を始めたい方向け",
+    price: "¥24,900",
     originalPrice: null,
     popular: false,
+    // Stripe価格ID（環境変数から取得、またはダミー値）
+    stripePriceId:
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_TEMPLATE ||
+      "price_template_placeholder",
+    paymentMode: "payment" as const, // 買い切り
     features: [
-      "🚀 基本テンプレート",
-      "📚 ドキュメント",
-      "🎨 10個のコンポーネント",
-      "💻 Next.js + TypeScript",
+      "🚀 フルテンプレート提供",
+      "💻 Next.js 14 + TypeScript",
+      "🔐 Supabase認証・DB完備",
+      "💳 Stripe決済システム",
+      "🎨 50+ プレミアムコンポーネント",
+      "📊 ダッシュボードテンプレート",
       "🌙 ダークモード対応",
       "📱 レスポンシブデザイン",
-      "🔧 基本設定ファイル",
-      "📖 セットアップガイド",
+      "⚡ パフォーマンス最適化",
+      "🔄 生涯アップデート",
     ],
     icon: <Rocket className="h-6 w-6" />,
-    cta: "無料で始める",
+    cta: "今すぐ購入",
     ctaVariant: "outline" as const,
     gradient: "from-blue-500 to-cyan-500",
     bgGradient: "from-blue-500/5 to-cyan-500/5",
     borderColor: "border-blue-500/20",
   },
   {
-    name: "プロ",
-    description: "本格的なMVP開発に最適",
-    price: "¥34,800",
-    originalPrice: "¥49,800",
+    name: "使い方ガイド付き",
+    description: "確実に成功させたい方向け",
+    price: "¥29,800",
+    originalPrice: "¥39,800",
     popular: true,
+    // Stripe価格ID（環境変数から取得、またはダミー値）
+    stripePriceId:
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_GUIDE ||
+      "price_guide_placeholder",
+    paymentMode: "payment" as const, // 買い切り
     features: [
-      "✨ 全てのスターター機能",
-      "🔐 Supabase認証・DB完備",
-      "💳 Stripe決済システム",
-      "🎨 50+ プレミアムコンポーネント",
-      "📊 ダッシュボードテンプレート",
-      "🔒 セキュリティ設定済み",
-      "⚡ パフォーマンス最適化",
-      "🎬 5時間の動画解説",
-      "📧 メールサポート",
-      "🔄 生涯アップデート",
+      "✨ テンプレートのみプランの全機能",
+      "🎬 1時間の詳細動画解説",
+      "📖 完全セットアップガイド",
+      "📚 コンポーネント使用例集",
+      "🔧 カスタマイズ方法解説",
+      "💡 ベストプラクティス集",
+      "📧 30日間メールサポート",
+      "🎯 実装のコツとテクニック",
+      "🚀 最速デプロイ手順書",
+      "💰 収益化戦略ガイド",
     ],
     icon: <Crown className="h-6 w-6" />,
     cta: "今すぐ購入",
@@ -74,31 +90,6 @@ const pricingPlans = [
     gradient: "from-orange-500 to-red-500",
     bgGradient: "from-orange-500/10 to-red-500/10",
     borderColor: "border-orange-500/30",
-  },
-  {
-    name: "エンタープライズ",
-    description: "大規模チーム・企業向け",
-    price: "¥104,800",
-    originalPrice: "¥149,800",
-    popular: false,
-    features: [
-      "🌟 全てのプロ機能",
-      "👥 チーム管理機能",
-      "🏢 マルチテナント対応",
-      "📈 高度な分析機能",
-      "🔧 カスタムコンポーネント",
-      "🎯 A/Bテスト機能",
-      "📊 レポート機能",
-      "🔐 エンタープライズセキュリティ",
-      "📞 優先サポート",
-      "🎓 1対1コンサルティング",
-    ],
-    icon: <Zap className="h-6 w-6" />,
-    cta: "お問い合わせ",
-    ctaVariant: "outline" as const,
-    gradient: "from-purple-500 to-pink-500",
-    bgGradient: "from-purple-500/5 to-pink-500/5",
-    borderColor: "border-purple-500/20",
   },
 ];
 
@@ -128,6 +119,115 @@ const testimonials = [
 
 export function PricingSection() {
   const router = useRouter();
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<
+    (typeof pricingPlans)[0] | null
+  >(null);
+  const [pendingCheckout, setPendingCheckout] = useState<
+    (typeof pricingPlans)[0] | null
+  >(null);
+  const supabase = createClient();
+
+  // 認証状態の監視とlocalStorageからの復元
+  useEffect(() => {
+    // ページ読み込み時にlocalStorageから保留中のプランを確認
+    const storedPlan = localStorage.getItem("pendingCheckoutPlan");
+    if (storedPlan) {
+      const plan = JSON.parse(storedPlan);
+      // ユーザーが認証済みか確認
+      if (supabase) {
+        supabase.auth.getUser().then(({ data: { user } }) => {
+          if (user) {
+            // 認証済みなら即座にチェックアウト実行
+            handleCheckout(plan);
+            localStorage.removeItem("pendingCheckoutPlan");
+          }
+        });
+      }
+    }
+
+    const authListener = supabase?.auth.onAuthStateChange(
+      (event, session) => {
+        if (event === "SIGNED_IN") {
+          // 認証完了時、localStorageから保留中のプランを確認
+          const storedPlan = localStorage.getItem("pendingCheckoutPlan");
+          if (storedPlan) {
+            const plan = JSON.parse(storedPlan);
+            handleCheckout(plan);
+            localStorage.removeItem("pendingCheckoutPlan");
+          } else if (pendingCheckout) {
+            // またはstateに保留中のプランがある場合
+            handleCheckout(pendingCheckout);
+            setPendingCheckout(null);
+          }
+        }
+      }
+    );
+
+    return () => {
+      authListener?.data.subscription.unsubscribe();
+    };
+  }, [pendingCheckout]);
+
+  // Stripe Checkout処理
+  const handleCheckout = async (plan: (typeof pricingPlans)[0]) => {
+    try {
+      setLoadingPlan(plan.name);
+
+      // 認証チェック
+      const {
+        data: { user },
+      } = await supabase!.auth.getUser();
+
+      if (!user) {
+        // 未認証の場合は認証ダイアログを表示
+        setSelectedPlan(plan);
+        setPendingCheckout(plan); // 認証後に実行するプランを保存
+        // OAuth認証でリダイレクトされる場合のためにlocalStorageにも保存
+        localStorage.setItem("pendingCheckoutPlan", JSON.stringify(plan));
+        setAuthDialogOpen(true);
+        setLoadingPlan(null);
+        return;
+      }
+
+      // Stripe Checkout Session作成
+      const result = await createCheckoutSession(
+        plan.stripePriceId,
+        plan.paymentMode
+      );
+
+      if (result.error) {
+        // エラー表示（本番環境ではToastなどで表示）
+        console.error("Checkout error:", result.error);
+        alert(result.error);
+        setLoadingPlan(null);
+        return;
+      }
+
+      if (result.sessionId) {
+        // Stripe Checkoutへリダイレクト
+        const stripe = await getStripe();
+        if (stripe) {
+          await stripe.redirectToCheckout({ sessionId: result.sessionId });
+        }
+      }
+    } catch (error) {
+      console.error("Checkout error:", error);
+      alert("決済処理中にエラーが発生しました");
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
+  // 認証後のチェックアウト再実行
+  const handleAuthSuccess = async () => {
+    setAuthDialogOpen(false);
+    if (selectedPlan) {
+      await handleCheckout(selectedPlan);
+      setSelectedPlan(null);
+    }
+  };
 
   return (
     <section id="pricing" className="py-20 md:py-32 relative overflow-hidden">
@@ -195,7 +295,7 @@ export function PricingSection() {
         </motion.div>
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-20 place-items-center">
           {pricingPlans.map((plan, i) => (
             <motion.div
               key={i}
@@ -208,7 +308,7 @@ export function PricingSection() {
                 y: -10,
                 transition: { duration: 0.2 },
               }}
-              className="group relative"
+              className="group relative w-full max-w-md"
             >
               {/* Popular Badge */}
               {plan.popular && (
@@ -291,16 +391,17 @@ export function PricingSection() {
                         : ""
                     }`}
                     variant={plan.ctaVariant}
-                    asChild
+                    onClick={() => handleCheckout(plan)}
+                    disabled={loadingPlan === plan.name}
                   >
-                    <Link
-                      href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      無料で早期予約する
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    {loadingPlan === plan.name ? (
+                      <>処理中...</>
+                    ) : (
+                      <>
+                        {plan.cta}
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
                   </Button>
                 </CardFooter>
 
@@ -456,6 +557,19 @@ export function PricingSection() {
           className="absolute bottom-1/3 -left-1/3 h-[400px] w-[400px] rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 blur-[100px]"
         />
       </div>
+
+      {/* 認証ダイアログ */}
+      <AuthDialog
+        open={authDialogOpen}
+        onOpenChange={(open) => {
+          setAuthDialogOpen(open);
+          if (!open) {
+            // ダイアログを閉じた時、認証状態の変更はuseEffectで監視しているので
+            // ここでは何もしない（onAuthStateChangeで処理される）
+          }
+        }}
+        preventRedirect={true} // 決済フローではダッシュボードへのリダイレクトを防ぐ
+      />
     </section>
   );
 }

@@ -25,7 +25,7 @@ import Link from "next/link";
 
 const faqs = [
   {
-    question: "SpeedBuildで本当に90%の開発時間を短縮できますか？",
+    question: "Speed Build AIで本当に90%の開発時間を短縮できますか？",
     answer:
       "はい！通常3-4週間かかる開発環境構築（認証、決済、データベース、UI設定）が5分で完了します。実際に1000人以上の開発者が平均90%の時間短縮を実感しています。セットアップからデプロイまで、全てが事前設定済みです。",
     icon: <Clock className="h-5 w-5" />,
@@ -134,7 +134,7 @@ export function FAQSection() {
           </h2>
 
           <p className="text-xl text-muted-foreground leading-relaxed">
-            SpeedBuildに関するよくある質問にお答えします。
+            Speed Build AIに関するよくある質問にお答えします。
             <br />
             <span className="font-semibold text-foreground">
               他にご質問があれば、お気軽にお問い合わせください
@@ -246,7 +246,7 @@ export function FAQSection() {
               まだ質問がありますか？
             </h3>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              SpeedBuildに関するご質問、技術的なサポート、カスタマイズのご相談など、
+              Speed Build AIに関するご質問、技術的なサポート、カスタマイズのご相談など、
               お気軽にお問い合わせください。専門チームが迅速にサポートいたします。
             </p>
 

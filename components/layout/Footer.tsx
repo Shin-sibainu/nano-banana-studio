@@ -106,7 +106,7 @@ export function Footer() {
                 </div>
               </div>
               <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
-                SpeedBuild
+                Speed Build AI
               </span>
               <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
                 <Sparkles className="h-3 w-3 text-orange-500" />
@@ -131,11 +131,9 @@ export function Footer() {
                 className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <Link
-                  href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#pricing"
                 >
-                  無料で早期予約する <ArrowRight className="h-4 w-4" />
+                  Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline" className="border-2">
@@ -282,7 +280,7 @@ export function Footer() {
           className="text-center pt-8 border-t border-border/50 mt-8"
         >
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} SpeedBuild. All rights reserved.
+            © {new Date().getFullYear()} Speed Build AI. All rights reserved.
             <span className="ml-2 text-orange-500">
               ⚡ 爆速開発で未来を創る
             </span>

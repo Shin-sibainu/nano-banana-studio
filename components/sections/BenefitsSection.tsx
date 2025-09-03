@@ -125,7 +125,7 @@ export function BenefitsSection() {
           <div className="inline-flex items-center px-4 py-2 mb-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
             <Sparkles className="h-4 w-4 text-orange-500 mr-2" />
             <span className="text-sm font-semibold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              なぜSpeedBuildなのか？
+              なぜSpeed Build AIなのか？
             </span>
           </div>
 
@@ -261,13 +261,16 @@ export function BenefitsSection() {
               <div className="h-40 bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-lg border border-orange-500/20 p-4">
                 <div className="h-4 bg-muted rounded w-1/3 mb-4"></div>
                 <div className="space-y-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      className="h-3 bg-muted/50 rounded"
-                      style={{ width: `${Math.random() * 60 + 40}%` }}
-                    ></div>
-                  ))}
+                  {[1, 2, 3, 4].map((i) => {
+                    const widths = [75, 90, 60, 85];
+                    return (
+                      <div
+                        key={i}
+                        className="h-3 bg-muted/50 rounded"
+                        style={{ width: `${widths[i - 1]}%` }}
+                      ></div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -297,7 +300,7 @@ export function BenefitsSection() {
               </span>
               <br className="md:hidden" />
               <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
-                SpeedBuild
+                Speed Build AI
               </span>
             </h3>
             <p className="text-muted-foreground text-base md:text-lg">
@@ -317,7 +320,7 @@ export function BenefitsSection() {
                     従来の方法
                   </th>
                   <th className="text-center py-4 px-6 font-semibold">
-                    SpeedBuild
+                    Speed Build AI
                   </th>
                   <th className="text-center py-4 px-6 font-semibold text-green-600">
                     改善効果
@@ -388,7 +391,7 @@ export function BenefitsSection() {
                     {/* SpeedBuild */}
                     <div className="text-center p-3 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-lg">
                       <div className="text-xs font-semibold text-orange-600 mb-1 uppercase tracking-wide">
-                        SpeedBuild
+                        Speed Build AI
                       </div>
                       <div className="text-sm font-semibold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
                         {item.speedBuild}
@@ -439,11 +442,9 @@ export function BenefitsSection() {
               asChild
             >
               <Link
-                href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#pricing"
               >
-                無料で早期予約する <ArrowRight className="h-4 w-4" />
+                Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </div>

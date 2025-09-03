@@ -67,7 +67,7 @@ export function DashboardHeader() {
             </div>
           </div>
           <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
-            SpeedBuild
+            Speed Build AI
           </span>
           <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
             <BarChart3 className="h-3 w-3 text-orange-500" />
