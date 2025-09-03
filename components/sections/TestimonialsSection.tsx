@@ -28,7 +28,7 @@ const testimonials = [
     avatar:
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
     content:
-      "SpeedBuildのおかげで開発時間が90%短縮されました！通常3週間かかるセットアップが5分で完了。認証、決済、データベースまで全て設定済みで、すぐにプロダクト開発に集中できました。",
+      "Speed Build AIのおかげで開発時間が90%短縮されました！通常3週間かかるセットアップが5分で完了。認証、決済、データベースまで全て設定済みで、すぐにプロダクト開発に集中できました。",
     rating: 5,
     highlight: "90%時間短縮",
     icon: <Clock className="h-5 w-5" />,
@@ -67,7 +67,7 @@ const testimonials = [
     avatar:
       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
     content:
-      "競合より10倍速くリリースできました。市場投入までの時間短縮は競争優位性そのもの。SpeedBuildは単なるテンプレートではなく、ビジネス成功のためのツールです。",
+      "競合より10倍速くリリースできました。市場投入までの時間短縮は競争優位性そのもの。Speed Build AIは単なるテンプレートではなく、ビジネス成功のためのツールです。",
     rating: 5,
     highlight: "10倍速リリース",
     icon: <TrendingUp className="h-5 w-5" />,
@@ -185,7 +185,7 @@ export function TestimonialsSection() {
           </h2>
 
           <p className="text-xl text-muted-foreground leading-relaxed">
-            SpeedBuildで開発を加速した開発者たちの生の声をお聞きください。
+            Speed Build AIで開発を加速した開発者たちの生の声をお聞きください。
             <br />
             <span className="font-semibold text-foreground">
               あなたも今日から爆速開発を始められます
@@ -365,11 +365,9 @@ export function TestimonialsSection() {
               asChild
             >
               <Link
-                href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#pricing"
               >
-                無料で早期予約する <ArrowRight className="h-4 w-4" />
+                Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </div>

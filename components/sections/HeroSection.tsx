@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { AuthDialog } from "@/components/AuthDialog";
 import {
   ArrowRight,
   CheckCircle2,
@@ -53,6 +54,7 @@ const stats = [
 
 export function HeroSection() {
   const [currentStat, setCurrentStat] = useState(0);
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -132,20 +134,18 @@ export function HeroSection() {
                 className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <Link
-                  href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#pricing"
                 >
-                  無料で早期予約する <ArrowRight className="h-4 w-4" />
+                  Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button
-                asChild
                 variant="outline"
                 size="lg"
                 className="border-2 hover:bg-muted/50"
+                onClick={() => setIsAuthDialogOpen(true)}
               >
-                <Link href="#demo">ライブデモを見る</Link>
+                ライブデモを見る
               </Button>
             </motion.div>
 
@@ -369,6 +369,12 @@ export function HeroSection() {
         {/* Grid Pattern */}
         <div className="absolute inset-0 w-full h-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
+
+      {/* Authentication Dialog */}
+      <AuthDialog
+        open={isAuthDialogOpen}
+        onOpenChange={setIsAuthDialogOpen}
+      />
     </section>
   );
 }

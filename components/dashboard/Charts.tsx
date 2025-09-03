@@ -20,11 +20,18 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 
-const lineData = Array.from({ length: 30 }, (_, i) => ({
-  date: `${i + 1}日`,
-  users: Math.floor(Math.random() * 1000) + 500,
-  revenue: Math.floor(Math.random() * 100000) + 50000,
-}));
+// Fixed data for SSR compatibility (avoiding Math.random hydration issues)
+const lineData = Array.from({ length: 30 }, (_, i) => {
+  // Generate pseudo-random but deterministic values based on index
+  const usersSeed = ((i * 137 + 89) % 1000) + 500;
+  const revenueSeed = ((i * 251 + 179) % 100000) + 50000;
+  
+  return {
+    date: `${i + 1}日`,
+    users: usersSeed,
+    revenue: revenueSeed,
+  };
+});
 
 const barData = [
   { name: "1月", value: 400 },

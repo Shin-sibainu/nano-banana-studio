@@ -6,8 +6,8 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Speed Build - モダンなWeb開発スターターキット',
-  description: 'Next.js、Supabase、Stripeなどを搭載したSpeed Buildで、本番環境に対応したWebアプリケーションを短時間で構築できます。',
+  title: 'Speed Build AI - モダンなWeb開発スターターキット',
+  description: 'Next.js、Supabase、Stripeなどを搭載したSpeed Build AIで、本番環境に対応したWebアプリケーションを短時間で構築できます。',
 };
 
 export default function RootLayout({

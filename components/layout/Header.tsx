@@ -88,7 +88,7 @@ export function Header() {
                 </div>
               </div>
               <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
-                SpeedBuild
+                Speed Build AI
               </span>
               <div className="hidden sm:flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
                 <Sparkles className="h-3 w-3 text-orange-500" />
@@ -135,11 +135,9 @@ export function Header() {
                 asChild
               >
                 <Link
-                  href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#pricing"
                 >
-                  無料で早期予約する
+                  Speed Build AIを利用する
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -226,12 +224,10 @@ export function Header() {
                   asChild
                 >
                   <Link
-                    href="https://skinny-talos-8be.notion.site/1af1dcf229c2808a9e10e81a0bd69d1d?pvs=105"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="#pricing"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    無料で早期予約する
+                    Speed Build AIを利用する
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
