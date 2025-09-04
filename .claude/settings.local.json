@@ -13,7 +13,15 @@
       "Bash(npm cache clean:*)",
       "mcp__supabase__get_anon_key",
       "Bash(taskkill:*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__replace_symbol_body",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\components\\sections/**)",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\components\\sections/**)",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\components\\sections/**)",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai/**)",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\components/**)",
+      "Read(/C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\lib\\supabase/**)"
     ]
   },
   "enableAllProjectMcpServers": true,

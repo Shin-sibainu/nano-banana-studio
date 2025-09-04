@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { createCheckoutSession } from "@/app/actions/stripe";
 import { getStripe } from "@/lib/stripe/client";
 import { AuthDialog } from "@/components/AuthDialog";
-import { createClient } from "@/lib/supabase/client";
+import { checkAuthStatus } from "@/app/actions/auth";
 import {
   Check,
   Github,
@@ -40,7 +40,7 @@ const pricingPlans = [
     // Stripe価格ID（環境変数から取得、またはダミー値）
     stripePriceId:
       process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_TEMPLATE ||
-      "price_template_placeholder",
+      "price_xxxxxxxxxxxxxxx",
     paymentMode: "payment" as const, // 買い切り
     features: [
       "🚀 フルテンプレート提供",
@@ -69,8 +69,7 @@ const pricingPlans = [
     popular: true,
     // Stripe価格ID（環境変数から取得、またはダミー値）
     stripePriceId:
-      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_GUIDE ||
-      "price_guide_placeholder",
+      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_GUIDE || "price_xxxxxxxxxxxxxxx",
     paymentMode: "payment" as const, // 買い切り
     features: [
       "✨ テンプレートのみプランの全機能",
@@ -124,67 +123,19 @@ export function PricingSection() {
   const [selectedPlan, setSelectedPlan] = useState<
     (typeof pricingPlans)[0] | null
   >(null);
-  const [pendingCheckout, setPendingCheckout] = useState<
-    (typeof pricingPlans)[0] | null
-  >(null);
-  const supabase = createClient();
-
-  // 認証状態の監視とlocalStorageからの復元
-  useEffect(() => {
-    // ページ読み込み時にlocalStorageから保留中のプランを確認
-    const storedPlan = localStorage.getItem("pendingCheckoutPlan");
-    if (storedPlan) {
-      const plan = JSON.parse(storedPlan);
-      // ユーザーが認証済みか確認
-      if (supabase) {
-        supabase.auth.getUser().then(({ data: { user } }) => {
-          if (user) {
-            // 認証済みなら即座にチェックアウト実行
-            handleCheckout(plan);
-            localStorage.removeItem("pendingCheckoutPlan");
-          }
-        });
-      }
-    }
-
-    const authListener = supabase?.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_IN") {
-          // 認証完了時、localStorageから保留中のプランを確認
-          const storedPlan = localStorage.getItem("pendingCheckoutPlan");
-          if (storedPlan) {
-            const plan = JSON.parse(storedPlan);
-            handleCheckout(plan);
-            localStorage.removeItem("pendingCheckoutPlan");
-          } else if (pendingCheckout) {
-            // またはstateに保留中のプランがある場合
-            handleCheckout(pendingCheckout);
-            setPendingCheckout(null);
-          }
-        }
-      }
-    );
-
-    return () => {
-      authListener?.data.subscription.unsubscribe();
-    };
-  }, [pendingCheckout]);
 
   // Stripe Checkout処理
   const handleCheckout = async (plan: (typeof pricingPlans)[0]) => {
     try {
       setLoadingPlan(plan.name);
 
-      // 認証チェック
-      const {
-        data: { user },
-      } = await supabase!.auth.getUser();
+      // Server Actionで認証チェック
+      const { isAuthenticated } = await checkAuthStatus();
 
-      if (!user) {
+      if (!isAuthenticated) {
         // 未認証の場合は認証ダイアログを表示
         setSelectedPlan(plan);
-        setPendingCheckout(plan); // 認証後に実行するプランを保存
-        // OAuth認証でリダイレクトされる場合のためにlocalStorageにも保存
+        // OAuth認証でリダイレクトされる場合のためにlocalStorageに保存
         localStorage.setItem("pendingCheckoutPlan", JSON.stringify(plan));
         setAuthDialogOpen(true);
         setLoadingPlan(null);
@@ -193,7 +144,7 @@ export function PricingSection() {
 
       // Stripe Checkout Session作成
       const result = await createCheckoutSession(
-        plan.stripePriceId,
+        plan.stripePriceId!,
         plan.paymentMode
       );
 
@@ -220,14 +171,25 @@ export function PricingSection() {
     }
   };
 
-  // 認証後のチェックアウト再実行
-  const handleAuthSuccess = async () => {
-    setAuthDialogOpen(false);
-    if (selectedPlan) {
-      await handleCheckout(selectedPlan);
-      setSelectedPlan(null);
-    }
-  };
+  // 認証成功時の処理
+  useEffect(() => {
+    // 初回マウント時とユーザー認証後にlocalStorageを確認
+    const checkPendingCheckout = async () => {
+      const storedPlan = localStorage.getItem("pendingCheckoutPlan");
+      if (!storedPlan) return;
+
+      const { isAuthenticated } = await checkAuthStatus();
+
+      if (isAuthenticated) {
+        // ユーザーが認証済みなら保留中のチェックアウトを実行
+        const plan = JSON.parse(storedPlan);
+        localStorage.removeItem("pendingCheckoutPlan");
+        handleCheckout(plan);
+      }
+    };
+
+    checkPendingCheckout();
+  }, []);
 
   return (
     <section id="pricing" className="py-20 md:py-32 relative overflow-hidden">
@@ -563,12 +525,18 @@ export function PricingSection() {
         open={authDialogOpen}
         onOpenChange={(open) => {
           setAuthDialogOpen(open);
-          if (!open) {
-            // ダイアログを閉じた時、認証状態の変更はuseEffectで監視しているので
-            // ここでは何もしない（onAuthStateChangeで処理される）
+          // ダイアログが閉じられた時に保留中のチェックアウトを確認
+          if (!open && selectedPlan) {
+            setTimeout(async () => {
+              const { isAuthenticated } = await checkAuthStatus();
+              if (isAuthenticated) {
+                handleCheckout(selectedPlan);
+                setSelectedPlan(null);
+              }
+            }, 500); // 認証完了を待つため少し遅延
           }
         }}
-        preventRedirect={true} // 決済フローではダッシュボードへのリダイレクトを防ぐ
+        preventRedirect={true}
       />
     </section>
   );

@@ -15,6 +15,8 @@ import {
   Code2,
 } from "lucide-react";
 
+import { useRouter } from "next/navigation";
+import { checkAuthStatus } from "@/app/actions/auth";
 const techStacks = [
   {
     name: "Next.js",
@@ -55,6 +57,8 @@ const stats = [
 export function HeroSection() {
   const [currentStat, setCurrentStat] = useState(0);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -62,6 +66,23 @@ export function HeroSection() {
     }, 2000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleDemoClick = async () => {
+    setIsCheckingAuth(true);
+    
+    // Server Actionで認証状態をチェック
+    const { isAuthenticated } = await checkAuthStatus();
+    
+    if (isAuthenticated) {
+      // 既にログイン済みならダッシュボードへ
+      router.push('/dashboard');
+    } else {
+      // 未ログインなら認証ダイアログを表示
+      setIsAuthDialogOpen(true);
+    }
+    
+    setIsCheckingAuth(false);
+  };
 
   return (
     <section className="relative pt-24 md:pt-32 pb-16 md:pb-24 overflow-hidden">
@@ -143,9 +164,10 @@ export function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="border-2 hover:bg-muted/50"
-                onClick={() => setIsAuthDialogOpen(true)}
+                onClick={handleDemoClick}
+                disabled={isCheckingAuth}
               >
-                ライブデモを見る
+                {isCheckingAuth ? "確認中..." : "ライブデモを見る"}
               </Button>
             </motion.div>
 
