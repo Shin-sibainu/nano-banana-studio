@@ -1,0 +1,39 @@
+{
+  "name": "Speed Build AI",
+  "short_name": "SpeedBuild",
+  "description": "AIコンテンツ生成プラットフォーム",
+  "theme_color": "#ea580c",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "コンテンツ生成",
+      "short_name": "生成",
+      "description": "新しいコンテンツを生成",
+      "url": "/dashboard/generate",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "履歴",
+      "short_name": "履歴",
+      "description": "生成履歴を確認",
+      "url": "/dashboard/history",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}

@@ -1,40 +1,17 @@
-"use server";
+'use server'
 
-import { createClient } from "@/lib/supabase/server";
+import { checkAuthStatus as checkAuthStatusDAL, getAuthenticatedUser as getAuthenticatedUserDAL } from '@/lib/dal'
 
+/**
+ * 認証状態を確認するServer Action
+ */
 export async function checkAuthStatus() {
-  const supabase = await createClient();
-
-  if (!supabase) {
-    return {
-      isAuthenticated: false,
-      user: null,
-      error: "Supabase client not configured",
-    };
-  }
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  return {
-    isAuthenticated: !!user,
-    user: user,
-    error: error?.message,
-  };
+  return checkAuthStatusDAL()
 }
 
+/**
+ * 認証済みユーザーを取得するServer Action
+ */
 export async function getAuthenticatedUser() {
-  const supabase = await createClient();
-
-  if (!supabase) {
-    return null;
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  return user;
+  return getAuthenticatedUserDAL()
 }

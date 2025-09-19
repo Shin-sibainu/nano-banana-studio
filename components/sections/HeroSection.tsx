@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { AuthDialog } from "@/components/AuthDialog";
 import {
   ArrowRight,
   CheckCircle2,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
-import { checkAuthStatus } from "@/app/actions/auth";
 const techStacks = [
   {
     name: "Next.js",
@@ -56,8 +54,6 @@ const stats = [
 
 export function HeroSection() {
   const [currentStat, setCurrentStat] = useState(0);
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -67,21 +63,9 @@ export function HeroSection() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleDemoClick = async () => {
-    setIsCheckingAuth(true);
-    
-    // Server Actionで認証状態をチェック
-    const { isAuthenticated } = await checkAuthStatus();
-    
-    if (isAuthenticated) {
-      // 既にログイン済みならダッシュボードへ
-      router.push('/dashboard');
-    } else {
-      // 未ログインなら認証ダイアログを表示
-      setIsAuthDialogOpen(true);
-    }
-    
-    setIsCheckingAuth(false);
+  const handleDemoClick = () => {
+    // 認証不要で直接ダッシュボードへ
+    router.push('/dashboard');
   };
 
   return (
@@ -165,9 +149,8 @@ export function HeroSection() {
                 size="lg"
                 className="border-2 hover:bg-muted/50"
                 onClick={handleDemoClick}
-                disabled={isCheckingAuth}
               >
-                {isCheckingAuth ? "確認中..." : "ライブデモを見る"}
+                ライブデモを見る
               </Button>
             </motion.div>
 
@@ -391,12 +374,6 @@ export function HeroSection() {
         {/* Grid Pattern */}
         <div className="absolute inset-0 w-full h-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
-
-      {/* Authentication Dialog */}
-      <AuthDialog
-        open={isAuthDialogOpen}
-        onOpenChange={setIsAuthDialogOpen}
-      />
     </section>
   );
 }

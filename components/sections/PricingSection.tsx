@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { createCheckoutSession } from "@/app/actions/stripe";
 import { getStripe } from "@/lib/stripe/client";
-import { AuthDialog } from "@/components/AuthDialog";
-import { checkAuthStatus } from "@/app/actions/auth";
 import {
   Check,
   Github,
@@ -119,37 +117,28 @@ const testimonials = [
 export function PricingSection() {
   const router = useRouter();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
-  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
+  const [email, setEmail] = useState("");
   const [selectedPlan, setSelectedPlan] = useState<
     (typeof pricingPlans)[0] | null
   >(null);
 
-  // Stripe Checkout処理
-  const handleCheckout = async (plan: (typeof pricingPlans)[0]) => {
+  // Stripe Checkout処理（認証不要）
+  const handleCheckout = async (
+    plan: (typeof pricingPlans)[0],
+    customerEmail?: string
+  ) => {
     try {
       setLoadingPlan(plan.name);
 
-      // Server Actionで認証チェック
-      const { isAuthenticated } = await checkAuthStatus();
-
-      if (!isAuthenticated) {
-        // 未認証の場合は認証ダイアログを表示
-        setSelectedPlan(plan);
-        // OAuth認証でリダイレクトされる場合のためにlocalStorageに保存
-        localStorage.setItem("pendingCheckoutPlan", JSON.stringify(plan));
-        setAuthDialogOpen(true);
-        setLoadingPlan(null);
-        return;
-      }
-
-      // Stripe Checkout Session作成
+      // メールアドレスを含めてCheckout Session作成
       const result = await createCheckoutSession(
         plan.stripePriceId!,
-        plan.paymentMode
+        plan.paymentMode,
+        customerEmail // メールアドレスを渡す
       );
 
       if (result.error) {
-        // エラー表示（本番環境ではToastなどで表示）
         console.error("Checkout error:", result.error);
         alert(result.error);
         setLoadingPlan(null);
@@ -171,25 +160,13 @@ export function PricingSection() {
     }
   };
 
-  // 認証成功時の処理
-  useEffect(() => {
-    // 初回マウント時とユーザー認証後にlocalStorageを確認
-    const checkPendingCheckout = async () => {
-      const storedPlan = localStorage.getItem("pendingCheckoutPlan");
-      if (!storedPlan) return;
-
-      const { isAuthenticated } = await checkAuthStatus();
-
-      if (isAuthenticated) {
-        // ユーザーが認証済みなら保留中のチェックアウトを実行
-        const plan = JSON.parse(storedPlan);
-        localStorage.removeItem("pendingCheckoutPlan");
-        handleCheckout(plan);
-      }
-    };
-
-    checkPendingCheckout();
-  }, []);
+  // 購入ボタンクリック時の処理
+  const handlePurchaseClick = (plan: (typeof pricingPlans)[0]) => {
+    setSelectedPlan(plan);
+    // メールアドレス入力ダイアログを表示（オプション）
+    // 直接Stripeに飛ばしてもOK（Stripeでメール入力）
+    handleCheckout(plan); // 直接決済へ
+  };
 
   return (
     <section id="pricing" className="py-20 md:py-32 relative overflow-hidden">
@@ -353,7 +330,7 @@ export function PricingSection() {
                         : ""
                     }`}
                     variant={plan.ctaVariant}
-                    onClick={() => handleCheckout(plan)}
+                    onClick={() => handlePurchaseClick(plan)}
                     disabled={loadingPlan === plan.name}
                   >
                     {loadingPlan === plan.name ? (
@@ -375,119 +352,6 @@ export function PricingSection() {
             </motion.div>
           ))}
         </div>
-
-        {/* Testimonials */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h3 className="text-2xl font-bold mb-8">開発者の声</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -5, scale: 1.02 }}
-                className="group"
-              >
-                <Card className="relative overflow-hidden border-border/50 bg-background/50 backdrop-blur-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300 h-full">
-                  {/* Background Effects */}
-                  <div className="absolute inset-0 -z-10">
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br from-${
-                        testimonial.gradient.split(" ")[1]
-                      }/5 to-${
-                        testimonial.gradient.split(" ")[3]
-                      }/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-                    ></div>
-                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:16px_16px]"></div>
-                  </div>
-
-                  <CardContent className="p-6 text-center relative z-10">
-                    {/* Avatar */}
-                    <div className="relative mb-4">
-                      <div
-                        className={`absolute inset-0 rounded-full blur-lg opacity-0 group-hover:opacity-30 transition-opacity duration-300 bg-gradient-to-r ${testimonial.gradient}`}
-                      ></div>
-                      <div
-                        className={`relative w-16 h-16 mx-auto rounded-full flex items-center justify-center transition-all duration-300 group-hover:bg-gradient-to-r group-hover:text-white bg-muted ${testimonial.gradient}`}
-                      >
-                        <span className="text-2xl group-hover:scale-110 transition-transform duration-200">
-                          {testimonial.avatar}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Quote */}
-                    <p className="text-sm mb-4 italic text-muted-foreground group-hover:text-foreground transition-colors duration-300">
-                      &ldquo;{testimonial.text}&rdquo;
-                    </p>
-
-                    {/* Author Info */}
-                    <div className="text-sm">
-                      <div className="font-semibold group-hover:text-foreground transition-colors duration-300">
-                        {testimonial.author}
-                      </div>
-                      <div className="text-muted-foreground group-hover:text-muted-foreground/80 transition-colors duration-300">
-                        {testimonial.role}
-                      </div>
-                    </div>
-
-                    {/* Badge */}
-                    <div className="mt-4">
-                      <div
-                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-all duration-300 bg-gradient-to-r ${testimonial.gradient.replace(
-                          "500",
-                          "500/10"
-                        )} border-${testimonial.gradient.split(" ")[1]}/20`}
-                      >
-                        <span className="text-lg">⭐</span>
-                        認定ユーザー
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Custom Solution CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          viewport={{ once: true }}
-          className="text-center"
-        >
-          <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-2xl p-8 md:p-12 max-w-4xl mx-auto">
-            <h3 className="text-2xl md:text-3xl font-bold mb-4">
-              カスタムソリューションが必要ですか？
-            </h3>
-            <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-              大規模プロジェクトや特別な要件がある場合は、
-              専門チームがカスタムソリューションを提供いたします。
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild variant="outline" size="lg" className="border-2">
-                <Link href="mailto:contact@speedbuild.dev">お問い合わせ</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white border-0"
-              >
-                <Link href="/consultation">無料相談を予約</Link>
-              </Button>
-            </div>
-          </div>
-        </motion.div>
       </div>
 
       {/* Background Effects */}
@@ -519,25 +383,6 @@ export function PricingSection() {
           className="absolute bottom-1/3 -left-1/3 h-[400px] w-[400px] rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 blur-[100px]"
         />
       </div>
-
-      {/* 認証ダイアログ */}
-      <AuthDialog
-        open={authDialogOpen}
-        onOpenChange={(open) => {
-          setAuthDialogOpen(open);
-          // ダイアログが閉じられた時に保留中のチェックアウトを確認
-          if (!open && selectedPlan) {
-            setTimeout(async () => {
-              const { isAuthenticated } = await checkAuthStatus();
-              if (isAuthenticated) {
-                handleCheckout(selectedPlan);
-                setSelectedPlan(null);
-              }
-            }, 500); // 認証完了を待つため少し遅延
-          }
-        }}
-        preventRedirect={true}
-      />
     </section>
   );
 }

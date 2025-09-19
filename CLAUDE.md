@@ -363,11 +363,12 @@ export function RealtimeComponent() {
 }
 ```
 
-### 6. 画像ストレージ（Cloudflare R2使用）
+### 6. 画像ストレージ（Cloudflare R2 使用）
 
 - **Supabase Storage の代わりに Cloudflare R2 を使用** - コスト効率とパフォーマンスの最適化
 
 **R2 セットアップ** (`lib/r2/client.ts`):
+
 ```typescript
 import { S3Client } from "@aws-sdk/client-s3";
 
@@ -382,17 +383,18 @@ export const r2Client = new S3Client({
 ```
 
 **アップロード処理** (Server Action):
+
 ```typescript
-'use server'
+"use server";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { r2Client } from "@/lib/r2/client";
 
 export async function uploadImage(formData: FormData) {
   const file = formData.get("file") as File;
   const buffer = Buffer.from(await file.arrayBuffer());
-  
+
   const key = `uploads/${Date.now()}-${file.name}`;
-  
+
   await r2Client.send(
     new PutObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME!,
@@ -401,32 +403,37 @@ export async function uploadImage(formData: FormData) {
       ContentType: file.type,
     })
   );
-  
+
   // Cloudflare R2 public URL
   return `${process.env.R2_PUBLIC_URL}/${key}`;
 }
 ```
 
 **画像最適化（Cloudflare Images Transform）**:
+
 ```typescript
 // R2に保存された画像をCloudflare Transformで最適化
-function getOptimizedImageUrl(originalUrl: string, options?: {
-  width?: number;
-  height?: number;
-  quality?: number;
-  format?: 'webp' | 'avif' | 'jpeg';
-}) {
+function getOptimizedImageUrl(
+  originalUrl: string,
+  options?: {
+    width?: number;
+    height?: number;
+    quality?: number;
+    format?: "webp" | "avif" | "jpeg";
+  }
+) {
   const params = new URLSearchParams();
-  if (options?.width) params.append('w', options.width.toString());
-  if (options?.height) params.append('h', options.height.toString());
-  if (options?.quality) params.append('q', options.quality.toString());
-  if (options?.format) params.append('f', options.format);
-  
+  if (options?.width) params.append("w", options.width.toString());
+  if (options?.height) params.append("h", options.height.toString());
+  if (options?.quality) params.append("q", options.quality.toString());
+  if (options?.format) params.append("f", options.format);
+
   return `${originalUrl}?${params.toString()}`;
 }
 ```
 
 **環境変数設定**:
+
 ```env
 # Cloudflare R2
 R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
@@ -518,21 +525,23 @@ STRIPE_PRICE_ID_ONETIME=price_xxx
 STRIPE_PRICE_ID_SUBSCRIPTION=price_xxx
 ```
 
-### 3. Stripeクライアント設定
+### 3. Stripe クライアント設定
 
 **サーバーサイド** (`lib/stripe/server.ts`):
+
 ```typescript
-import Stripe from 'stripe';
+import Stripe from "stripe";
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-12-18.acacia',
+  apiVersion: "2024-12-18.acacia",
   typescript: true,
 });
 ```
 
 **クライアントサイド** (`lib/stripe/client.ts`):
+
 ```typescript
-import { loadStripe } from '@stripe/stripe-js';
+import { loadStripe } from "@stripe/stripe-js";
 
 let stripePromise: Promise<any> | null = null;
 
@@ -546,20 +555,23 @@ export const getStripe = () => {
 
 ### 4. 決済フロー実装
 
-**Checkout Session作成** (Server Action):
+**Checkout Session 作成** (Server Action):
+
 ```typescript
-'use server'
-import { stripe } from '@/lib/stripe/server';
-import { createClient } from '@/lib/supabase/server';
+"use server";
+import { stripe } from "@/lib/stripe/server";
+import { createClient } from "@/lib/supabase/server";
 
 export async function createCheckoutSession(
   priceId: string,
-  mode: 'payment' | 'subscription'
+  mode: "payment" | "subscription"
 ) {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) throw new Error('認証が必要です');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("認証が必要です");
 
   const session = await stripe.checkout.sessions.create({
     customer_email: user.email,
@@ -576,9 +588,9 @@ export async function createCheckoutSession(
     success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?success=true`,
     cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
     allow_promotion_codes: true,
-    billing_address_collection: 'auto',
+    billing_address_collection: "auto",
     // サブスクリプションの場合のみ
-    ...(mode === 'subscription' && {
+    ...(mode === "subscription" && {
       subscription_data: {
         trial_period_days: 14, // 14日間のトライアル
         metadata: {
@@ -595,23 +607,26 @@ export async function createCheckoutSession(
 ### 5. カスタマーポータル実装
 
 **ポータルセッション作成** (Server Action):
+
 ```typescript
-'use server'
+"use server";
 export async function createPortalSession() {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) throw new Error('認証が必要です');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("認証が必要です");
 
   // ユーザーのStripe顧客IDを取得
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('stripe_customer_id')
-    .eq('id', user.id)
+    .from("profiles")
+    .select("stripe_customer_id")
+    .eq("id", user.id)
     .single();
 
   if (!profile?.stripe_customer_id) {
-    throw new Error('顧客情報が見つかりません');
+    throw new Error("顧客情報が見つかりません");
   }
 
   const session = await stripe.billingPortal.sessions.create({
@@ -623,17 +638,18 @@ export async function createPortalSession() {
 }
 ```
 
-### 6. Webhook処理
+### 6. Webhook 処理
 
 **Webhook エンドポイント** (`app/api/webhooks/stripe/route.ts`):
+
 ```typescript
-import { headers } from 'next/headers';
-import { stripe } from '@/lib/stripe/server';
-import { createClient } from '@/lib/supabase/server';
+import { headers } from "next/headers";
+import { stripe } from "@/lib/stripe/server";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   const body = await req.text();
-  const signature = headers().get('stripe-signature')!;
+  const signature = headers().get("stripe-signature")!;
 
   let event: Stripe.Event;
 
@@ -644,40 +660,43 @@ export async function POST(req: Request) {
       process.env.STRIPE_WEBHOOK_SECRET!
     );
   } catch (err) {
-    return new Response('Webhook Error', { status: 400 });
+    return new Response("Webhook Error", { status: 400 });
   }
 
   const supabase = createClient();
 
   switch (event.type) {
-    case 'checkout.session.completed': {
+    case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
-      
+
       // プロフィールを更新
       await supabase
-        .from('profiles')
+        .from("profiles")
         .update({
           stripe_customer_id: session.customer as string,
-          subscription_status: session.mode === 'subscription' ? 'active' : 'purchased',
+          subscription_status:
+            session.mode === "subscription" ? "active" : "purchased",
           updated_at: new Date().toISOString(),
         })
-        .eq('id', session.metadata?.userId);
-      
+        .eq("id", session.metadata?.userId);
+
       break;
     }
 
-    case 'customer.subscription.updated':
-    case 'customer.subscription.deleted': {
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted": {
       const subscription = event.data.object as Stripe.Subscription;
-      
+
       await supabase
-        .from('profiles')
+        .from("profiles")
         .update({
           subscription_status: subscription.status,
-          subscription_end_date: new Date(subscription.current_period_end * 1000).toISOString(),
+          subscription_end_date: new Date(
+            subscription.current_period_end * 1000
+          ).toISOString(),
         })
-        .eq('stripe_customer_id', subscription.customer as string);
-      
+        .eq("stripe_customer_id", subscription.customer as string);
+
       break;
     }
   }
@@ -689,27 +708,30 @@ export async function POST(req: Request) {
 ### 7. 価格表示コンポーネント
 
 ```typescript
-'use client'
-import { useState } from 'react';
-import { createCheckoutSession } from '@/app/actions/stripe';
-import { getStripe } from '@/lib/stripe/client';
+"use client";
+import { useState } from "react";
+import { createCheckoutSession } from "@/app/actions/stripe";
+import { getStripe } from "@/lib/stripe/client";
 
-export function PricingCard({ priceId, mode }: { 
-  priceId: string; 
-  mode: 'payment' | 'subscription';
+export function PricingCard({
+  priceId,
+  mode,
+}: {
+  priceId: string;
+  mode: "payment" | "subscription";
 }) {
   const [loading, setLoading] = useState(false);
 
   const handleCheckout = async () => {
     setLoading(true);
-    
+
     try {
       const { sessionId } = await createCheckoutSession(priceId, mode);
       const stripe = await getStripe();
-      
+
       await stripe?.redirectToCheckout({ sessionId });
     } catch (error) {
-      console.error('Checkout error:', error);
+      console.error("Checkout error:", error);
       // エラー処理
     } finally {
       setLoading(false);
@@ -717,11 +739,8 @@ export function PricingCard({ priceId, mode }: {
   };
 
   return (
-    <Button 
-      onClick={handleCheckout} 
-      disabled={loading}
-    >
-      {loading ? '処理中...' : '購入する'}
+    <Button onClick={handleCheckout} disabled={loading}>
+      {loading ? "処理中..." : "購入する"}
     </Button>
   );
 }
@@ -755,9 +774,9 @@ CREATE POLICY "Users can view own purchases" ON purchases
 
 ### 9. セキュリティベストプラクティス
 
-1. **Webhook署名の検証** - 必ず署名を検証してリクエストの正当性を確認
+1. **Webhook 署名の検証** - 必ず署名を検証してリクエストの正当性を確認
 2. **金額の検証** - クライアントから送信された金額を信用せず、サーバー側で検証
-3. **冪等性の実装** - Webhook処理で重複処理を防ぐ
+3. **冪等性の実装** - Webhook 処理で重複処理を防ぐ
 4. **エラーハンドリング** - 適切なエラーメッセージとリトライ処理
 5. **ログ記録** - 全ての決済関連イベントをログに記録
 
@@ -766,9 +785,9 @@ CREATE POLICY "Users can view own purchases" ON purchases
 ```typescript
 // テストカード番号
 const TEST_CARDS = {
-  success: '4242 4242 4242 4242',
-  decline: '4000 0000 0000 0002',
-  authentication: '4000 0025 0000 3155',
+  success: "4242 4242 4242 4242",
+  decline: "4000 0000 0000 0002",
+  authentication: "4000 0025 0000 3155",
 };
 
 // Stripe CLIでWebhookをローカルテスト
@@ -790,7 +809,7 @@ const TEST_CARDS = {
 
 - **サブスクリプション管理** - プラン変更、アップグレード/ダウングレード
 - **支払い方法の更新** - カード情報の変更
-- **請求書ダウンロード** - 過去の請求書をPDFでダウンロード
+- **請求書ダウンロード** - 過去の請求書を PDF でダウンロード
 - **解約処理** - サブスクリプションのキャンセル
 
 ## Development Considerations
