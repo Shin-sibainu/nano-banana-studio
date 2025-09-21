@@ -364,9 +364,7 @@ export function TestimonialsSection() {
               className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               asChild
             >
-              <Link
-                href="#pricing"
-              >
+              <Link href="#pricing">
                 Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>

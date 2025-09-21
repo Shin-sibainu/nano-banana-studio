@@ -1,17 +1,15 @@
-import { DashboardOverview } from "@/components/dashboard/Overview";
-import { DashboardCharts } from "@/components/dashboard/Charts";
-import { DashboardActivity } from "@/components/dashboard/Activity";
-import { DashboardTasks } from "@/components/dashboard/Tasks";
+import { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+export const metadata: Metadata = {
+  title: "ダッシュボード",
+  description: "Speed Build AIのダッシュボード。コンテンツ生成状況、使用統計、クレジット残高などを確認できます。",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function DashboardPage() {
-  return (
-    <>
-      <DashboardOverview />
-      <DashboardCharts />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <DashboardActivity />
-        <DashboardTasks />
-      </div>
-    </>
-  );
+  redirect("/dashboard/generate");
 }

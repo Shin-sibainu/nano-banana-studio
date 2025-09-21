@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { AuthDialog } from "@/components/AuthDialog";
 import {
   ArrowRight,
   CheckCircle2,
@@ -15,6 +14,7 @@ import {
   Code2,
 } from "lucide-react";
 
+import { useRouter } from "next/navigation";
 const techStacks = [
   {
     name: "Next.js",
@@ -54,7 +54,7 @@ const stats = [
 
 export function HeroSection() {
   const [currentStat, setCurrentStat] = useState(0);
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -62,6 +62,11 @@ export function HeroSection() {
     }, 2000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleDemoClick = () => {
+    // 認証不要で直接ダッシュボードへ
+    router.push('/dashboard');
+  };
 
   return (
     <section className="relative pt-24 md:pt-32 pb-16 md:pb-24 overflow-hidden">
@@ -143,7 +148,7 @@ export function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="border-2 hover:bg-muted/50"
-                onClick={() => setIsAuthDialogOpen(true)}
+                onClick={handleDemoClick}
               >
                 ライブデモを見る
               </Button>
@@ -369,12 +374,6 @@ export function HeroSection() {
         {/* Grid Pattern */}
         <div className="absolute inset-0 w-full h-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
-
-      {/* Authentication Dialog */}
-      <AuthDialog
-        open={isAuthDialogOpen}
-        onOpenChange={setIsAuthDialogOpen}
-      />
     </section>
   );
 }
