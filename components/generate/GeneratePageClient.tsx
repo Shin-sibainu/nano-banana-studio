@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { type ContentType } from "@/lib/gemini/client";
-import { type GenerateContentResult } from "@/app/actions/generate";
+import { type GenerateContentResult } from "@/lib/generation/helpers";
 import { TemplateSelection } from "./TemplateSelection";
 import { GenerationForm } from "./GenerationForm";
 import { GeneratedContent } from "./GeneratedContent";

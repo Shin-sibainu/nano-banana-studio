@@ -2,12 +2,22 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
+import { getCurrentUserWithProfile, getCurrentUserSubscription } from "@/app/actions/user";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Fetch user data server-side
+  const userWithProfile = await getCurrentUserWithProfile();
+  const subscription = await getCurrentUserSubscription();
+
+  // Calculate credits for sidebar display
+  const currentCredits = userWithProfile?.credits?.current_credits || 0;
+  const bonusCredits = userWithProfile?.credits?.bonus_credits || 0;
+  const totalCredits = currentCredits + bonusCredits;
+  const planCredits = subscription?.subscription_plans?.monthly_credits || 10000; // Default to starter
   return (
     <div className="h-screen overflow-hidden bg-background">
       {/* Background Effects */}
@@ -24,7 +34,10 @@ export default function DashboardLayout({
       <div className="flex flex-col h-full">
         <DashboardHeader />
         <div className="flex flex-1 overflow-hidden">
-          <DashboardSidebar />
+          <DashboardSidebar
+            currentCredits={totalCredits}
+            maxCredits={planCredits}
+          />
           <main className="flex-1 overflow-y-auto bg-background">
             <div className="container max-w-7xl mx-auto p-6 lg:p-8">
               {children}

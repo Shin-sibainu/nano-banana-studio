@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { PenTool, Sparkles, RefreshCw, Settings2, AlertCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,8 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { generateContent, type GenerateContentResult } from "@/app/actions/generate";
+import { generateContent } from "@/app/actions/generate";
+import { type GenerateContentResult } from "@/lib/generation/helpers";
 import { type ContentType } from "@/lib/gemini/client";
 import { toneOptions } from "./templates";
 
@@ -23,6 +25,7 @@ interface GenerationFormProps {
 }
 
 export function GenerationForm({ selectedTemplate, onGenerated }: GenerationFormProps) {
+  const router = useRouter();
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState("professional");
   const [length, setLength] = useState([500]);
@@ -56,6 +59,8 @@ export function GenerationForm({ selectedTemplate, onGenerated }: GenerationForm
       if (result.success && result.content) {
         onGenerated(result.content, result);
         toast.success("コンテンツが生成されました！");
+        // ヘッダーのクレジット表示を更新
+        router.refresh();
       } else {
         toast.error(result.error || "生成に失敗しました");
       }

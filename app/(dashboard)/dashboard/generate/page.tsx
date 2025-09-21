@@ -50,7 +50,7 @@ export default async function GeneratePage() {
 
   return (
     <GeneratePageClient
-      initialCredits={userData?.profile?.credits || 0}
+      initialCredits={userData?.credits?.total_credits || 0}
       recentHistory={recentHistory}
       usageStats={{
         generationsToday,

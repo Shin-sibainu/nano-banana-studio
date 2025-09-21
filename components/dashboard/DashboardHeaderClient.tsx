@@ -28,19 +28,44 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { User as SupabaseUser } from "@supabase/supabase-js";
-import { UserProfile } from "@/lib/dal/user";
+import { UserProfile, UserCredits } from "@/lib/dal/user";
 import { AuthDialog } from "@/components/AuthDialog";
 
 interface DashboardHeaderProps {
   userData: {
     user: SupabaseUser;
     profile: UserProfile | null;
+    credits?: UserCredits | null;
   } | null;
 }
 
 export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const router = useRouter();
+
+  // 認証状態の変更を監視
+  useEffect(() => {
+    const { createClient } = require('@/lib/supabase/client');
+    const supabase = createClient();
+
+    if (!supabase) return;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        // ログインまたはユーザー情報更新時にリフレッシュ
+        router.refresh();
+      } else if (event === 'SIGNED_OUT') {
+        // ログアウト時
+        router.refresh();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [router]);
 
   const handleLoginClick = () => {
     setAuthDialogOpen(true);
@@ -63,13 +88,6 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
   // 認証成功後のコールバック
   const handleAuthDialogChange = (open: boolean) => {
     setAuthDialogOpen(open);
-    // ダイアログが閉じられた時（認証成功後を含む）にページを更新
-    if (!open && userData === null) {
-      // 少し遅延させてからリフレッシュ（認証処理が完了するまで待つ）
-      setTimeout(() => {
-        router.refresh();
-      }, 500);
-    }
   };
 
   return (
@@ -139,7 +157,7 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
             >
               <Coins className="h-4 w-4 text-yellow-600" />
               <span className="text-sm font-semibold text-yellow-700 dark:text-yellow-500">
-                {userData.profile?.credits || 0} クレジット
+                {userData.credits?.total_credits || 0} クレジット
               </span>
             </motion.div>
           )}

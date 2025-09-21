@@ -21,7 +21,15 @@ import {
 } from "lucide-react";
 import { Button } from "../ui/button";
 
-export function DashboardSidebar() {
+interface DashboardSidebarProps {
+  currentCredits?: number;
+  maxCredits?: number;
+}
+
+export function DashboardSidebar({
+  currentCredits = 0,
+  maxCredits = 10000
+}: DashboardSidebarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -45,12 +53,19 @@ export function DashboardSidebar() {
       description: "生成履歴を確認",
     },
     {
+      name: "料金プラン",
+      href: "/dashboard/pricing",
+      icon: Zap,
+      description: "プランをアップグレード",
+      highlight: true,
+    },
+    {
       name: "設定",
       href: "/dashboard/settings",
       icon: Settings,
       description: "APIキー・プロフィール",
     },
-  ];
+  ];;
 
   return (
     <>
@@ -111,9 +126,9 @@ export function DashboardSidebar() {
                 <span className="text-xs font-medium">今月の使用量</span>
                 <Zap className="h-4 w-4 text-orange-500" />
               </div>
-              <div className="text-2xl font-bold">12,543</div>
+              <div className="text-2xl font-bold">{currentCredits.toLocaleString()}</div>
               <div className="text-xs text-muted-foreground">
-                トークン / 50,000
+                クレジット / {maxCredits.toLocaleString()}
               </div>
               <div className="mt-2 h-2 bg-background rounded-full overflow-hidden">
                 <motion.div
@@ -205,9 +220,9 @@ export function DashboardSidebar() {
                 <span className="text-xs font-medium">今月の使用量</span>
                 <Zap className="h-4 w-4 text-orange-500" />
               </div>
-              <div className="text-2xl font-bold">12,543</div>
+              <div className="text-2xl font-bold">{currentCredits.toLocaleString()}</div>
               <div className="text-xs text-muted-foreground">
-                トークン / 50,000
+                クレジット / {maxCredits.toLocaleString()}
               </div>
               <div className="mt-2 h-2 bg-background rounded-full overflow-hidden">
                 <motion.div

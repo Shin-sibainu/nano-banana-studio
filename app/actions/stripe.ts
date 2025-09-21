@@ -1,20 +1,62 @@
-"use server"
+"use server";
 
 import {
   createCheckoutSession as createCheckoutSessionDAL,
   createPortalSession as createPortalSessionDAL,
   getPaymentHistory as getPaymentHistoryDAL,
   getSubscriptionStatus as getSubscriptionStatusDAL,
-} from "@/lib/dal"
-import { stripe, isStripeConfigured } from "@/lib/stripe/server"
-import type Stripe from "stripe"
+} from "@/lib/dal";
+import { stripe, isStripeConfigured } from "@/lib/stripe/server";
+import type Stripe from "stripe";
+
+// 価格IDの定義
+const PRICE_IDS = {
+  starter: {
+    monthly:
+      process.env.STRIPE_PRICE_STARTER_MONTHLY ||
+      "price_1QasD3BtfIMRaMZLFTEY1234",
+    yearly:
+      process.env.STRIPE_PRICE_STARTER_YEARLY ||
+      "price_1QasD3BtfIMRaMZLFTEY5678",
+  },
+  professional: {
+    monthly:
+      process.env.STRIPE_PRICE_PRO_MONTHLY || "price_1QasD3BtfIMRaMZLFTEY9012",
+    yearly:
+      process.env.STRIPE_PRICE_PRO_YEARLY || "price_1QasD3BtfIMRaMZLFTEY3456",
+  },
+  enterprise: {
+    monthly:
+      process.env.STRIPE_PRICE_ENTERPRISE_MONTHLY ||
+      "price_1QasD3BtfIMRaMZLFTEY7890",
+    yearly:
+      process.env.STRIPE_PRICE_ENTERPRISE_YEARLY ||
+      "price_1QasD3BtfIMRaMZLFTEY2345",
+  },
+};
+
+/**
+ * プラン用のCheckout Session作成
+ */
+export async function createPlanCheckoutSession(
+  planId: "starter" | "professional" | "enterprise",
+  billingPeriod: "monthly" | "yearly",
+  customerEmail?: string
+): Promise<{ sessionId?: string; url?: string; error?: string }> {
+  const priceId = PRICE_IDS[planId]?.[billingPeriod];
+  if (!priceId) {
+    return { error: "無効なプランが選択されました" };
+  }
+
+  return createCheckoutSession(priceId, "subscription", customerEmail);
+}
 
 /**
  * Checkout Session作成（買い切り・サブスク両対応）
  */
 export async function createCheckoutSession(
   priceId: string,
-  mode: 'payment' | 'subscription',
+  mode: "payment" | "subscription",
   customerEmail?: string
 ): Promise<{ sessionId?: string; url?: string; error?: string }> {
   try {
@@ -30,7 +72,7 @@ export async function createCheckoutSession(
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/welcome?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?payment=cancelled`,
       allow_promotion_codes: true,
-      billing_address_collection: 'auto',
+      billing_address_collection: "auto",
       // メタデータに価格IDを含める（Webhookで使用）
       metadata: {
         priceId: priceId,
@@ -43,11 +85,11 @@ export async function createCheckoutSession(
       sessionParams.customer_email = customerEmail;
     } else {
       // メールアドレスが提供されない場合は、Stripeで入力を求める
-      sessionParams.customer_creation = 'always';
+      sessionParams.customer_creation = "always";
     }
 
     // サブスクリプションの場合の追加設定
-    if (mode === 'subscription') {
+    if (mode === "subscription") {
       sessionParams.subscription_data = {
         trial_period_days: 14,
         metadata: {
@@ -58,14 +100,17 @@ export async function createCheckoutSession(
 
     const session = await stripe.checkout.sessions.create(sessionParams);
 
-    return { 
-      sessionId: session.id, 
-      url: session.url! 
+    return {
+      sessionId: session.id,
+      url: session.url!,
     };
   } catch (error) {
-    console.error('Stripe session creation error:', error);
-    return { 
-      error: error instanceof Error ? error.message : '決済セッションの作成に失敗しました' 
+    console.error("Stripe session creation error:", error);
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "決済セッションの作成に失敗しました",
     };
   }
 }
@@ -74,21 +119,21 @@ export async function createCheckoutSession(
  * カスタマーポータルセッション作成（サブスク管理・解約用）
  */
 export async function createPortalSession() {
-  return createPortalSessionDAL()
+  return createPortalSessionDAL();
 }
 
 /**
  * 支払い履歴を取得
  */
 export async function getPaymentHistory(limit?: number) {
-  return getPaymentHistoryDAL(limit)
+  return getPaymentHistoryDAL(limit);
 }
 
 /**
  * サブスクリプション状態を取得
  */
 export async function getSubscriptionStatus() {
-  return getSubscriptionStatusDAL()
+  return getSubscriptionStatusDAL();
 }
 
 /**
@@ -97,12 +142,12 @@ export async function getSubscriptionStatus() {
 export async function getStripePrice(priceId: string) {
   try {
     if (!isStripeConfigured()) {
-      return null
+      return null;
     }
 
     const price = await stripe.prices.retrieve(priceId, {
-      expand: ['product'],
-    })
+      expand: ["product"],
+    });
 
     return {
       id: price.id,
@@ -111,9 +156,9 @@ export async function getStripePrice(priceId: string) {
       type: price.type,
       interval: price.recurring?.interval,
       product: price.product,
-    }
+    };
   } catch (error) {
-    console.error('Price retrieval error:', error)
-    return null
+    console.error("Price retrieval error:", error);
+    return null;
   }
 }
