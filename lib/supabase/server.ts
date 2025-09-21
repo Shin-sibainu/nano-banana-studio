@@ -8,12 +8,14 @@ export async function createClient() {
 
   if (!supabaseUrl || !supabaseAnonKey) {
     // Return a mock client for development when env vars are not set
-    console.warn('Supabase environment variables not configured. Using mock client.');
+    console.warn(
+      "Supabase environment variables not configured. Using mock client."
+    );
     return null;
   }
 
   const cookieStore = await cookies();
-  
+
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       get(name: string) {
