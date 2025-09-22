@@ -17,7 +17,7 @@ export default async function DashboardLayout({
   const currentCredits = userWithProfile?.credits?.current_credits || 0;
   const bonusCredits = userWithProfile?.credits?.bonus_credits || 0;
   const totalCredits = currentCredits + bonusCredits;
-  const planCredits = subscription?.subscription_plans?.monthly_credits || 10000; // Default to starter
+  const planCredits = subscription?.subscription_plans?.monthly_credits || 100; // Default to starter
   return (
     <div className="h-screen overflow-hidden bg-background">
       {/* Background Effects */}

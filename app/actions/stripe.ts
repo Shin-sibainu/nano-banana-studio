@@ -83,15 +83,15 @@ export async function createCheckoutSession(
     // メールアドレスが提供された場合は設定
     if (customerEmail) {
       sessionParams.customer_email = customerEmail;
-    } else {
-      // メールアドレスが提供されない場合は、Stripeで入力を求める
+    } else if (mode === "payment") {
+      // paymentモードの場合のみcustomer_creationを使用
       sessionParams.customer_creation = "always";
     }
 
     // サブスクリプションの場合の追加設定
     if (mode === "subscription") {
       sessionParams.subscription_data = {
-        trial_period_days: 14,
+        // trial_period_days: 14, // トライアル期間を削除
         metadata: {
           priceId: priceId,
         },

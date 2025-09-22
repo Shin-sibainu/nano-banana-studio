@@ -230,11 +230,17 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5">
+                  <DropdownMenuItem
+                    className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5 cursor-pointer"
+                    onClick={() => router.push('/dashboard/profile')}
+                  >
                     <User className="h-4 w-4 mr-2" />
                     プロフィール
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5">
+                  <DropdownMenuItem
+                    className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5 cursor-pointer"
+                    onClick={() => router.push('/dashboard/settings')}
+                  >
                     <Settings className="h-4 w-4 mr-2" />
                     設定
                   </DropdownMenuItem>

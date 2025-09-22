@@ -3,16 +3,33 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { PenTool, Sparkles, RefreshCw, Settings2, AlertCircle } from "lucide-react";
+import {
+  PenTool,
+  Sparkles,
+  RefreshCw,
+  Settings2,
+  AlertCircle,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { generateContent } from "@/app/actions/generate";
 import { type GenerateContentResult } from "@/lib/generation/helpers";
@@ -24,7 +41,10 @@ interface GenerationFormProps {
   onGenerated: (content: string, result: GenerateContentResult) => void;
 }
 
-export function GenerationForm({ selectedTemplate, onGenerated }: GenerationFormProps) {
+export function GenerationForm({
+  selectedTemplate,
+  onGenerated,
+}: GenerationFormProps) {
   const router = useRouter();
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState("professional");
@@ -44,15 +64,21 @@ export function GenerationForm({ selectedTemplate, onGenerated }: GenerationForm
     setIsGenerating(true);
 
     try {
-      const lengthSetting = length[0] < 800 ? "short" : length[0] > 1500 ? "long" : "medium";
-      
+      const lengthSetting =
+        length[0] < 800 ? "short" : length[0] > 1500 ? "long" : "medium";
+
       const result = await generateContent({
         type: selectedTemplate,
         topic,
         tone,
         length: lengthSetting,
         language: "日本語",
-        keywords: keywords ? keywords.split(",").map(k => k.trim()).filter(k => k) : undefined,
+        keywords: keywords
+          ? keywords
+              .split(",")
+              .map((k) => k.trim())
+              .filter((k) => k)
+          : undefined,
         additionalInstructions: additionalInstructions || undefined,
       });
 
@@ -65,7 +91,9 @@ export function GenerationForm({ selectedTemplate, onGenerated }: GenerationForm
         toast.error(result.error || "生成に失敗しました");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "生成中にエラーが発生しました");
+      toast.error(
+        err instanceof Error ? err.message : "生成中にエラーが発生しました"
+      );
     } finally {
       setIsGenerating(false);
     }

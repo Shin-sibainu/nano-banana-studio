@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -19,7 +25,7 @@ import {
   Crown,
   Rocket,
   Loader2,
-  ExternalLink
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createPortalSession } from "@/app/actions/stripe";
@@ -32,21 +38,21 @@ const planDetails = {
     icon: Zap,
     color: "from-blue-500 to-cyan-500",
     borderColor: "border-blue-500/20",
-    credits: 10000,
+    credits: 100,
   },
   professional: {
     name: "プロフェッショナル",
     icon: Crown,
     color: "from-purple-500 to-pink-500",
     borderColor: "border-purple-500/20",
-    credits: 50000,
+    credits: 500,
   },
   enterprise: {
     name: "エンタープライズ",
     icon: Rocket,
     color: "from-orange-500 to-red-500",
     borderColor: "border-orange-500/20",
-    credits: 200000,
+    credits: 2000,
   },
 };
 
@@ -116,18 +122,22 @@ export default function SettingsClient({
 
   // Get plan details
   const planName = initialSubscription?.subscription_plans?.name || "starter";
-  const currentPlan = planDetails[planName as keyof typeof planDetails] || planDetails.starter;
+  const currentPlan =
+    planDetails[planName as keyof typeof planDetails] || planDetails.starter;
   const PlanIcon = currentPlan.icon;
 
   // Calculate credits
   const currentCredits = initialCredits?.current_credits || 0;
   const bonusCredits = initialCredits?.bonus_credits || 0;
   const totalCredits = currentCredits + bonusCredits;
-  const planCredits = initialSubscription?.subscription_plans?.monthly_credits || currentPlan.credits;
+  const planCredits =
+    initialSubscription?.subscription_plans?.monthly_credits ||
+    currentPlan.credits;
   const usedCredits = planCredits - totalCredits;
 
   // Get subscription end date
-  const subscriptionEndDate = initialSubscription?.current_period_end ||
+  const subscriptionEndDate =
+    initialSubscription?.current_period_end ||
     new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
   return (
@@ -195,7 +205,9 @@ export default function SettingsClient({
                   <Input
                     id="name"
                     value={profile.name}
-                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                    onChange={(e) =>
+                      setProfile({ ...profile, name: e.target.value })
+                    }
                     placeholder="お名前を入力"
                   />
                 </div>
@@ -255,9 +267,7 @@ export default function SettingsClient({
                 <CreditCard className="h-5 w-5 text-purple-500" />
                 サブスクリプション
               </CardTitle>
-              <CardDescription>
-                現在のプランと利用状況
-              </CardDescription>
+              <CardDescription>現在のプランと利用状況</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {initialSubscription ? (
@@ -266,20 +276,29 @@ export default function SettingsClient({
                   <div className="rounded-lg border border-purple-500/20 bg-gradient-to-br from-purple-500/5 to-pink-500/5 p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <div className={`p-3 rounded-lg bg-gradient-to-br ${currentPlan.color}`}>
+                        <div
+                          className={`p-3 rounded-lg bg-gradient-to-br ${currentPlan.color}`}
+                        >
                           <PlanIcon className="h-6 w-6 text-white" />
                         </div>
                         <div>
                           <h3 className="text-lg font-semibold">
-                            {initialSubscription.subscription_plans?.display_name || currentPlan.name}プラン
+                            {initialSubscription.subscription_plans
+                              ?.display_name || currentPlan.name}
+                            プラン
                           </h3>
                           <p className="text-sm text-muted-foreground">
                             月間 {planCredits.toLocaleString()} クレジット
                           </p>
                         </div>
                       </div>
-                      <Badge variant="outline" className="border-green-500/50 text-green-500">
-                        {initialSubscription.status === "active" ? "有効" : "無効"}
+                      <Badge
+                        variant="outline"
+                        className="border-green-500/50 text-green-500"
+                      >
+                        {initialSubscription.status === "active"
+                          ? "有効"
+                          : "無効"}
                       </Badge>
                     </div>
 
@@ -287,9 +306,12 @@ export default function SettingsClient({
                       {/* クレジット使用状況 */}
                       <div>
                         <div className="flex items-center justify-between text-sm mb-1">
-                          <span className="text-muted-foreground">クレジット残高</span>
+                          <span className="text-muted-foreground">
+                            クレジット残高
+                          </span>
                           <span className="font-medium">
-                            {totalCredits.toLocaleString()} / {planCredits.toLocaleString()}
+                            {totalCredits.toLocaleString()} /{" "}
+                            {planCredits.toLocaleString()}
                             {bonusCredits > 0 && (
                               <span className="text-xs text-muted-foreground ml-1">
                                 (ボーナス: {bonusCredits.toLocaleString()})
@@ -300,7 +322,12 @@ export default function SettingsClient({
                         <div className="w-full bg-secondary rounded-full h-2">
                           <div
                             className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all"
-                            style={{ width: `${Math.min((totalCredits / planCredits) * 100, 100)}%` }}
+                            style={{
+                              width: `${Math.min(
+                                (totalCredits / planCredits) * 100,
+                                100
+                              )}%`,
+                            }}
                           />
                         </div>
                       </div>
@@ -312,7 +339,9 @@ export default function SettingsClient({
                           次回更新日
                         </span>
                         <span className="text-sm font-medium">
-                          {new Date(subscriptionEndDate).toLocaleDateString("ja-JP")}
+                          {new Date(subscriptionEndDate).toLocaleDateString(
+                            "ja-JP"
+                          )}
                         </span>
                       </div>
                     </div>

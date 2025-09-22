@@ -44,7 +44,8 @@
       "Bash(mv:*)",
       "Bash(rm:*)",
       "Bash(npm run build:*)",
-      "WebFetch(domain:ai.google.dev)"
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(stripe subscriptions list:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
