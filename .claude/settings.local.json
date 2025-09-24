@@ -43,7 +43,22 @@
       "mcp__serena__list_dir",
       "Bash(mv:*)",
       "Bash(rm:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(stripe subscriptions list:*)",
+      "mcp__stripe__list_products",
+      "mcp__stripe__create_product",
+      "mcp__stripe__create_price",
+      "Bash(stripe prices create:*)",
+      "mcp__stripe__list_prices",
+      "mcp__stripe__list_payment_intents",
+      "mcp__stripe__list_subscriptions",
+      "mcp__stripe__search_stripe_documentation",
+      "Bash(del \"C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\lib\\stripe\\config.ts\")",
+      "Bash(del \"C:\\Users\\じゅぶ\\Desktop\\dev\\my-own-project\\speed-build-ai\\middleware.ts\")",
+      "SlashCommand(/serena \"Review current Stripe customer portal implementation status - check portal session creation, billing management features, and webhook handlers\" -c)",
+      "mcp__serena__get_current_config",
+      "Bash(git rm:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

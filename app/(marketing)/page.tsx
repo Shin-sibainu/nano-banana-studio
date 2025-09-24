@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { FeaturesSection } from "@/components/sections/FeaturesSection";
 import { BenefitsSection } from "@/components/sections/BenefitsSection";
+import { MCPSection } from "@/components/sections/MCPSection";
 import { PricingSection } from "@/components/sections/PricingSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { FAQSection } from "@/components/sections/FAQSection";
@@ -42,6 +43,7 @@ export default function MarketingPage() {
       <HeroSection />
       <FeaturesSection />
       <BenefitsSection />
+      <MCPSection />
       <PricingSection />
       <TestimonialsSection />
       <FAQSection />

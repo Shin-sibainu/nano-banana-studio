@@ -77,7 +77,7 @@ export function Header() {
             transition={{ duration: 0.2 }}
             className="flex items-center z-10"
           >
-            <ScrollLink
+            <Link
               href="/"
               className="flex items-center gap-3 font-bold text-xl group"
             >
@@ -96,7 +96,7 @@ export function Header() {
                   爆速
                 </span>
               </div>
-            </ScrollLink>
+            </Link>
           </motion.div>
 
           {/* Desktop Navigation - Absolute Center */}
@@ -134,9 +134,7 @@ export function Header() {
                 className="hidden md:inline-flex gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
                 asChild
               >
-                <Link
-                  href="#pricing"
-                >
+                <Link href="#pricing">
                   Speed Build AIを利用する
                   <ArrowRight className="h-4 w-4" />
                 </Link>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   User,
@@ -28,19 +29,44 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
 import { User as SupabaseUser } from "@supabase/supabase-js";
-import { UserProfile } from "@/lib/dal/user";
+import { UserProfile, UserCredits } from "@/lib/dal/user";
 import { AuthDialog } from "@/components/AuthDialog";
 
 interface DashboardHeaderProps {
   userData: {
     user: SupabaseUser;
     profile: UserProfile | null;
+    credits?: UserCredits | null;
   } | null;
 }
 
 export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const router = useRouter();
+
+  // 認証状態の変更を監視
+  useEffect(() => {
+    const { createClient } = require('@/lib/supabase/client');
+    const supabase = createClient();
+
+    if (!supabase) return;
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        // ログインまたはユーザー情報更新時にリフレッシュ
+        router.refresh();
+      } else if (event === 'SIGNED_OUT') {
+        // ログアウト時
+        router.refresh();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [router]);
 
   const handleLoginClick = () => {
     setAuthDialogOpen(true);
@@ -63,13 +89,6 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
   // 認証成功後のコールバック
   const handleAuthDialogChange = (open: boolean) => {
     setAuthDialogOpen(open);
-    // ダイアログが閉じられた時（認証成功後を含む）にページを更新
-    if (!open && userData === null) {
-      // 少し遅延させてからリフレッシュ（認証処理が完了するまで待つ）
-      setTimeout(() => {
-        router.refresh();
-      }, 500);
-    }
   };
 
   return (
@@ -90,23 +109,24 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
         <motion.div
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.2 }}
-          className="flex items-center gap-3 font-bold text-xl group"
         >
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
-            <div className="relative bg-gradient-to-r from-orange-500 to-red-500 p-2 rounded-lg">
-              <Zap className="h-5 w-5 text-white" />
+          <Link href="/" className="flex items-center gap-3 font-bold text-xl group">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
+              <div className="relative bg-gradient-to-r from-orange-500 to-red-500 p-2 rounded-lg">
+                <Zap className="h-5 w-5 text-white" />
+              </div>
             </div>
-          </div>
-          <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
-            Speed Build AI
-          </span>
-          <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
-            <BarChart3 className="h-3 w-3 text-orange-500" />
-            <span className="text-xs font-semibold text-orange-600">
-              Dashboard
+            <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
+              Speed Build AI
             </span>
-          </div>
+            <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
+              <BarChart3 className="h-3 w-3 text-orange-500" />
+              <span className="text-xs font-semibold text-orange-600">
+                Dashboard
+              </span>
+            </div>
+          </Link>
         </motion.div>
 
         {/* Search Bar */}
@@ -139,7 +159,7 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
             >
               <Coins className="h-4 w-4 text-yellow-600" />
               <span className="text-sm font-semibold text-yellow-700 dark:text-yellow-500">
-                {userData.profile?.credits || 0} クレジット
+                {userData.credits?.total_credits || 0} クレジット
               </span>
             </motion.div>
           )}
@@ -212,11 +232,17 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5">
+                  <DropdownMenuItem
+                    className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5 cursor-pointer"
+                    onClick={() => router.push('/dashboard/profile')}
+                  >
                     <User className="h-4 w-4 mr-2" />
                     プロフィール
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5">
+                  <DropdownMenuItem
+                    className="hover:bg-gradient-to-r hover:from-orange-500/5 hover:to-red-500/5 cursor-pointer"
+                    onClick={() => router.push('/dashboard/settings')}
+                  >
                     <Settings className="h-4 w-4 mr-2" />
                     設定
                   </DropdownMenuItem>

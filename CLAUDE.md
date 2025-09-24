@@ -812,6 +812,42 @@ const TEST_CARDS = {
 - **請求書ダウンロード** - 過去の請求書を PDF でダウンロード
 - **解約処理** - サブスクリプションのキャンセル
 
+### 13. Stripe Subscription オブジェクトの重要な注意点
+
+**⚠️ TypeScript型定義の不完全性**
+
+Stripe Subscriptionオブジェクトで`current_period_end`や`current_period_start`を取得する際、これらのプロパティは実際には`subscription.items.data[0]`に存在します：
+
+```typescript
+// ❌ TypeScriptエラーになる（型定義が不完全）
+const periodEnd = subscription.current_period_end;
+
+// ✅ 正しいアクセス方法
+const periodEnd = subscription.items.data[0]?.current_period_end;
+
+// 型エラーを回避する必要がある場合
+const periodEnd = (subscription.items.data[0] as any)?.current_period_end;
+```
+
+**Webhook処理での使用例：**
+
+```typescript
+// プラン変更時の新しい期間終了日取得
+const newPeriodEnd = subscription.items.data[0]?.current_period_end;
+
+if (newPeriodEnd) {
+  // 次回リセット日を更新
+  await supabase
+    .from("user_credits")
+    .update({
+      next_reset_date: new Date(newPeriodEnd * 1000).toISOString()
+    })
+    .eq("user_id", userId);
+}
+```
+
+この情報は特にWebhook処理やサブスクリプション更新処理で重要です。
+
 ## Development Considerations
 
 - The project structure supports both marketing and application features

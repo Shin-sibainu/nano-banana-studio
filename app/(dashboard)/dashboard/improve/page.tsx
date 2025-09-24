@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   Sparkles,
@@ -20,6 +21,7 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
+import { improveText } from '@/app/actions/generate'
 
 const improveActions = [
   { 
@@ -53,11 +55,13 @@ const improveActions = [
 ]
 
 export default function ImprovePage() {
-  const [selectedAction, setSelectedAction] = useState('rewrite')
+  const router = useRouter()
+  const [selectedAction, setSelectedAction] = useState<'rewrite' | 'summarize' | 'expand' | 'simplify'>('rewrite')
   const [inputText, setInputText] = useState('')
   const [improvedText, setImprovedText] = useState('')
   const [additionalInstructions, setAdditionalInstructions] = useState('')
   const [isImproving, setIsImproving] = useState(false)
+  const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null)
 
   const handleImprove = async () => {
     if (!inputText) {
@@ -66,13 +70,28 @@ export default function ImprovePage() {
     }
 
     setIsImproving(true)
-    
-    // ここでGemini APIを呼び出す（実装予定）
-    setTimeout(() => {
-      setImprovedText(`これは${selectedAction}されたサンプルテキストです。実際のAPIが実装されると、ここに改善されたテキストが表示されます。`)
+
+    try {
+      const result = await improveText(
+        inputText,
+        selectedAction,
+        additionalInstructions || undefined
+      )
+
+      if (result.success && result.content) {
+        setImprovedText(result.content)
+        setCreditsRemaining(result.creditsRemaining || null)
+        toast.success('テキストを改善しました！')
+        // ヘッダーのクレジット表示を更新
+        router.refresh()
+      } else {
+        toast.error(result.error || '改善に失敗しました')
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'エラーが発生しました')
+    } finally {
       setIsImproving(false)
-      toast.success('テキストを改善しました！')
-    }, 2000)
+    }
   }
 
   const handleCopy = () => {
@@ -116,7 +135,7 @@ export default function ImprovePage() {
                 key={action.id}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={() => setSelectedAction(action.id)}
+                onClick={() => setSelectedAction(action.id as 'rewrite' | 'summarize' | 'expand' | 'simplify')}
                 className={`p-4 rounded-lg border-2 transition-all ${
                   selectedAction === action.id
                     ? 'border-orange-500 bg-gradient-to-r from-orange-500/10 to-red-500/10'
