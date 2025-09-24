@@ -26,6 +26,9 @@ import {
   Rocket,
   Loader2,
   ExternalLink,
+  Receipt,
+  CheckCircle,
+  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createPortalSession } from "@/app/actions/stripe";
@@ -61,6 +64,7 @@ interface SettingsClientProps {
   initialCredits: any;
   initialSubscription: any;
   userEmail: string;
+  paymentHistory?: any[];
 }
 
 export default function SettingsClient({
@@ -68,6 +72,7 @@ export default function SettingsClient({
   initialCredits,
   initialSubscription,
   userEmail,
+  paymentHistory = [],
 }: SettingsClientProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [redirectingToPortal, setRedirectingToPortal] = useState(false);
@@ -294,9 +299,15 @@ export default function SettingsClient({
                       </div>
                       <Badge
                         variant="outline"
-                        className="border-green-500/50 text-green-500"
+                        className={
+                          initialSubscription.canceled_at
+                            ? "border-yellow-500/50 text-yellow-500"
+                            : "border-green-500/50 text-green-500"
+                        }
                       >
-                        {initialSubscription.status === "active"
+                        {initialSubscription.canceled_at
+                          ? "キャンセル予定"
+                          : initialSubscription.status === "active"
                           ? "有効"
                           : "無効"}
                       </Badge>
@@ -332,11 +343,13 @@ export default function SettingsClient({
                         </div>
                       </div>
 
-                      {/* 次回請求日 */}
+                      {/* 次回請求日 / キャンセル日 */}
                       <div className="flex items-center justify-between pt-2">
                         <span className="text-sm text-muted-foreground flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
-                          次回更新日
+                          {initialSubscription.canceled_at
+                            ? "サービス終了予定日"
+                            : "次回更新日"}
                         </span>
                         <span className="text-sm font-medium">
                           {new Date(subscriptionEndDate).toLocaleDateString(
@@ -344,6 +357,18 @@ export default function SettingsClient({
                           )}
                         </span>
                       </div>
+
+                      {/* キャンセル予定の警告メッセージ */}
+                      {initialSubscription.canceled_at && (
+                        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 mt-3">
+                          <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                            ⚠️ このサブスクリプションは期間終了時にキャンセルされます
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            カスタマーポータルから再開できます
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -356,12 +381,18 @@ export default function SettingsClient({
                         <Button
                           onClick={handleManageSubscription}
                           disabled={redirectingToPortal}
-                          variant="outline"
-                          className="w-full justify-between"
+                          variant={initialSubscription.canceled_at ? "default" : "outline"}
+                          className={`w-full justify-between ${
+                            initialSubscription.canceled_at
+                              ? "bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
+                              : ""
+                          }`}
                         >
                           <span className="flex items-center gap-2">
                             <Zap className="h-4 w-4" />
-                            プランを変更・管理
+                            {initialSubscription.canceled_at
+                              ? "サブスクリプションを再開"
+                              : "プランを変更・管理"}
                           </span>
                           {redirectingToPortal ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -402,6 +433,74 @@ export default function SettingsClient({
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* 支払い履歴 */}
+        {paymentHistory.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <Card className="border-border/50 shadow-lg">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Receipt className="h-5 w-5 text-green-500" />
+                  支払い履歴
+                </CardTitle>
+                <CardDescription>
+                  最近の取引と請求書
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {paymentHistory.slice(0, 5).map((payment, index) => (
+                    <div
+                      key={payment.id || index}
+                      className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-secondary/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        {payment.status === "succeeded" ? (
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <Clock className="h-5 w-5 text-yellow-500" />
+                        )}
+                        <div>
+                          <p className="text-sm font-medium">
+                            ¥{payment.amount?.toLocaleString() || 0}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {payment.created
+                              ? new Date(payment.created * 1000).toLocaleDateString("ja-JP")
+                              : "日付不明"}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge
+                        variant={payment.status === "succeeded" ? "default" : "secondary"}
+                        className={
+                          payment.status === "succeeded"
+                            ? "bg-green-500/10 text-green-500 border-green-500/20"
+                            : ""
+                        }
+                      >
+                        {payment.status === "succeeded" ? "支払済み" : "処理中"}
+                      </Badge>
+                    </div>
+                  ))}
+
+                  {/* カスタマーポータルへのリンク */}
+                  {initialProfile?.stripe_customer_id && (
+                    <div className="pt-3 border-t">
+                      <p className="text-xs text-muted-foreground text-center">
+                        詳細な請求書や領収書はカスタマーポータルからダウンロードできます
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
       </div>
     </div>
   );

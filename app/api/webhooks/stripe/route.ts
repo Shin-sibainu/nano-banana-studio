@@ -62,9 +62,30 @@ export async function POST(request: Request) {
         break;
       }
 
-      case "customer.subscription.updated":
+      case "customer.subscription.updated": {
+        const subscription = event.data.object as Stripe.Subscription;
+
+        // カスタマーポータル経由でのキャンセル判定
+        if (subscription.cancel_at_period_end) {
+          console.log(
+            `Subscription scheduled for cancellation at period end: ${subscription.id}`
+          );
+        } else if (
+          subscription.status === "active" &&
+          !subscription.cancel_at_period_end
+        ) {
+          console.log(
+            `Subscription reactivated or plan changed: ${subscription.id}`
+          );
+        }
+
+        await handleSubscriptionUpdate(subscription);
+        break;
+      }
+
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
+        console.log(`Subscription deleted: ${subscription.id}`);
         await handleSubscriptionUpdate(subscription);
         break;
       }
@@ -75,7 +96,32 @@ export async function POST(request: Request) {
         break;
       }
 
-      // 将来的に処理が必要なイベント
+      // カスタマーポータル関連のイベント
+      case "payment_method.attached":
+      case "payment_method.detached": {
+        const paymentMethod = event.data.object as Stripe.PaymentMethod;
+        const eventType =
+          event.type === "payment_method.attached" ? "追加" : "削除";
+        console.log(
+          `Payment method ${eventType}: ${paymentMethod.id} for customer ${paymentMethod.customer}`
+        );
+        // 必要に応じてDBに記録
+        break;
+      }
+
+      case "customer.updated": {
+        const customer = event.data.object as Stripe.Customer;
+        console.log(`Customer updated: ${customer.id}`);
+        // デフォルト支払い方法の変更などを処理
+        if (customer.invoice_settings?.default_payment_method) {
+          console.log(
+            `Default payment method updated: ${customer.invoice_settings.default_payment_method}`
+          );
+        }
+        break;
+      }
+
+      // 支払い失敗・トライアル関連
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
         console.log(`Invoice payment failed for ${invoice.customer_email}`);

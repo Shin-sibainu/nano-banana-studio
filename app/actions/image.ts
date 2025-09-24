@@ -2,6 +2,7 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getCurrentUserWithProfile, consumeUserCredits } from "./user";
+import { createClient } from "@/lib/supabase/server";
 
 export interface GenerateImageResult {
   success: boolean;
@@ -209,6 +210,39 @@ export async function generateImageWithGemini(
       }
     }
 
+    // CloudflareR2に画像を保存（本番環境の場合）
+    const savedImageUrls: string[] = [];
+    if (process.env.R2_ENDPOINT && process.env.R2_BUCKET_NAME) {
+      const { uploadBase64ImageToR2, uploadUrlImageToR2 } = await import("@/lib/r2/client");
+      
+      for (const image of images) {
+        const imageId = crypto.randomUUID();
+        try {
+          let savedUrl: string;
+          
+          if (image.startsWith("data:")) {
+            // Base64画像の場合
+            savedUrl = await uploadBase64ImageToR2(image, userData.user.id, imageId);
+          } else if (image.startsWith("http")) {
+            // URL画像の場合
+            savedUrl = await uploadUrlImageToR2(image, userData.user.id, imageId);
+          } else {
+            // デモ画像の場合はそのまま使用
+            savedUrl = image;
+          }
+          
+          savedImageUrls.push(savedUrl);
+        } catch (error) {
+          console.error("Failed to upload image to R2:", error);
+          // アップロードに失敗した場合は元のURLを使用
+          savedImageUrls.push(image);
+        }
+      }
+    } else {
+      // R2が設定されていない場合は元のURLを使用
+      savedImageUrls.push(...images);
+    }
+
     // クレジット消費
     const creditResult = await consumeUserCredits(
       userData.user.id,
@@ -218,14 +252,40 @@ export async function generateImageWithGemini(
         prompt: prompt,
         style: options.style,
         provider: "gemini",
-        image_count: images.length,
+        image_count: savedImageUrls.length,
         model: "gemini-2.5-flash-image-preview",
       }
     );
 
+    // 画像生成履歴を保存
+    const supabase = await createClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("image_generation_history")
+        .insert({
+          user_id: userData.user.id,
+          prompt: prompt,
+          style: options.style || null,
+          aspect_ratio: options.aspectRatio || null,
+          quality: options.quality || null,
+          negative_prompt: options.negativePrompt || null,
+          enhance_prompt: options.enhancePrompt || false,
+          number_of_images: savedImageUrls.length,
+          image_urls: savedImageUrls, // JSONB型で配列を保存
+          credits_used: requiredCredits,
+          model_name: "gemini-2.5-flash-image-preview",
+          provider: "gemini",
+        });
+
+      if (error) {
+        console.error("Failed to save image generation history:", error);
+        // 履歴の保存に失敗しても画像生成は成功として扱う
+      }
+    }
+
     return {
       success: true,
-      images,
+      images: savedImageUrls,
       creditsRemaining: creditResult?.balance_after || 0,
     };
   } catch (error: any) {

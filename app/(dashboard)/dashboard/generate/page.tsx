@@ -25,24 +25,26 @@ export default async function GeneratePage() {
   // サーバーサイドでユーザーデータと履歴を取得
   const userData = await getCurrentUserWithProfile();
   const historyData = await getGenerationHistory(10, 0);
-  
+
   // 今日の使用統計を計算
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  
-  const todayHistory = historyData.history.filter(item => 
-    new Date(item.created_at) >= today
+
+  const todayHistory = historyData.history.filter(
+    (item) => new Date(item.created_at) >= today
   );
-  
+
   const generationsToday = todayHistory.length;
-  const tokensUsedToday = todayHistory.reduce((sum, item) => 
-    sum + (item.tokens_used || 0), 0
+  const tokensUsedToday = todayHistory.reduce(
+    (sum, item) => sum + (item.tokens_used || 0),
+    0
   );
 
   // 履歴データを整形
-  const recentHistory = historyData.history.map(item => ({
+  const recentHistory = historyData.history.map((item) => ({
     id: item.id,
-    title: item.topic.length > 30 ? item.topic.substring(0, 30) + '...' : item.topic,
+    title:
+      item.topic.length > 30 ? item.topic.substring(0, 30) + "..." : item.topic,
     time: formatTimeAgo(item.created_at),
     words: item.content.length,
     type: item.content_type,

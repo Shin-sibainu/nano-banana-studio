@@ -2,7 +2,10 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardSidebar } from "@/components/dashboard/Sidebar";
-import { getCurrentUserWithProfile, getCurrentUserSubscription } from "@/app/actions/user";
+import {
+  getCurrentUserWithProfile,
+  getCurrentUserSubscription,
+} from "@/app/actions/user";
 
 export default async function DashboardLayout({
   children,
@@ -13,11 +16,12 @@ export default async function DashboardLayout({
   const userWithProfile = await getCurrentUserWithProfile();
   const subscription = await getCurrentUserSubscription();
 
-  // Calculate credits for sidebar display
+  // Calculate credits for sidebar display (with fallback for no user)
   const currentCredits = userWithProfile?.credits?.current_credits || 0;
   const bonusCredits = userWithProfile?.credits?.bonus_credits || 0;
   const totalCredits = currentCredits + bonusCredits;
   const planCredits = subscription?.subscription_plans?.monthly_credits || 100; // Default to starter
+
   return (
     <div className="h-screen overflow-hidden bg-background">
       {/* Background Effects */}

@@ -14,7 +14,6 @@ import {
   Code2,
 } from "lucide-react";
 
-import { useRouter } from "next/navigation";
 const techStacks = [
   {
     name: "Next.js",
@@ -54,7 +53,6 @@ const stats = [
 
 export function HeroSection() {
   const [currentStat, setCurrentStat] = useState(0);
-  const router = useRouter();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -62,11 +60,6 @@ export function HeroSection() {
     }, 2000);
     return () => clearInterval(interval);
   }, []);
-
-  const handleDemoClick = () => {
-    // 認証不要で直接ダッシュボードへ
-    router.push('/dashboard');
-  };
 
   return (
     <section className="relative pt-24 md:pt-32 pb-16 md:pb-24 overflow-hidden">
@@ -138,19 +131,19 @@ export function HeroSection() {
                 size="lg"
                 className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <Link
-                  href="#pricing"
-                >
+                <Link href="#pricing">
                   Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button
+                asChild
                 variant="outline"
                 size="lg"
                 className="border-2 hover:bg-muted/50"
-                onClick={handleDemoClick}
               >
-                ライブデモを見る
+                <Link href="/dashboard/generate">
+                  ライブデモを見る
+                </Link>
               </Button>
             </motion.div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
@@ -19,6 +19,7 @@ import { Button } from "../ui/button";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { SidebarUsageStats } from "./SidebarUsageStats";
 import { SidebarLogo } from "./SidebarLogo";
+import Link from "next/link";
 
 interface DashboardSidebarProps {
   currentCredits?: number;
@@ -30,17 +31,28 @@ export function DashboardSidebar({
   maxCredits = 100,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleLogout = async () => {
+    const { createClient } = require("@/lib/supabase/client");
+    const supabase = createClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+      router.push("/");
+      router.refresh();
+    }
+  };
 
   const navigation = [
     {
-      name: "コンテンツ生成",
+      name: "AIコンテンツ生成",
       href: "/dashboard/generate",
       icon: PenTool,
       description: "AIでテキスト作成",
     },
     {
-      name: "画像生成",
+      name: "AI画像生成",
       href: "/dashboard/image",
       icon: ImageIcon,
       description: "AI画像を生成",
@@ -119,11 +131,22 @@ export function DashboardSidebar({
 
           {/* Bottom actions */}
           <div className="p-4 border-t border-border space-y-2">
-            <Button variant="ghost" className="w-full justify-start" size="sm">
-              <HelpCircle className="mr-2 h-4 w-4" />
-              ヘルプ
-            </Button>
-            <Button variant="ghost" className="w-full justify-start" size="sm">
+            <Link href="/dashboard/help">
+              <Button
+                variant="ghost"
+                className="w-full justify-start"
+                size="sm"
+              >
+                <HelpCircle className="mr-2 h-4 w-4" />
+                ヘルプ
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              size="sm"
+              onClick={handleLogout}
+            >
               <LogOut className="mr-2 h-4 w-4" />
               ログアウト
             </Button>
@@ -176,11 +199,22 @@ export function DashboardSidebar({
 
           {/* Bottom actions */}
           <div className="p-4 border-t border-border space-y-2">
-            <Button variant="ghost" className="w-full justify-start" size="sm">
-              <HelpCircle className="mr-2 h-4 w-4" />
-              ヘルプ
-            </Button>
-            <Button variant="ghost" className="w-full justify-start" size="sm">
+            <Link href="/dashboard/help">
+              <Button
+                variant="ghost"
+                className="w-full justify-start"
+                size="sm"
+              >
+                <HelpCircle className="mr-2 h-4 w-4" />
+                ヘルプ
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              size="sm"
+              onClick={handleLogout}
+            >
               <LogOut className="mr-2 h-4 w-4" />
               ログアウト
             </Button>

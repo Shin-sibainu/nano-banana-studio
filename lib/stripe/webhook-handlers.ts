@@ -114,6 +114,7 @@ export async function handleSubscriptionCreated(
 /**
  * サブスクリプション更新時の処理
  * ステータス変更やキャンセル時の処理
+ * カスタマーポータル経由の変更にも対応
  */
 export async function handleSubscriptionUpdate(
   subscription: Stripe.Subscription
@@ -127,18 +128,120 @@ export async function handleSubscriptionUpdate(
   try {
     const periodEnd = extractPeriodEnd(subscription);
 
+    // キャンセル予定の場合はcanceled_atも記録
+    const canceledAt = subscription.cancel_at_period_end
+      ? subscription.cancel_at
+      : null;
+
+    const updateData: any = {
+      status: subscription.status,
+      current_period_end: periodEnd
+        ? new Date(periodEnd * 1000).toISOString()
+        : null,
+      updated_at: new Date().toISOString(),
+    };
+
+    // カスタマーポータル経由でのキャンセルの場合
+    if (subscription.cancel_at_period_end) {
+      updateData.canceled_at = canceledAt
+        ? new Date(canceledAt * 1000).toISOString()
+        : new Date().toISOString();
+    } else if (subscription.status === "active") {
+      // キャンセルが取り消された場合
+      updateData.canceled_at = null;
+    }
+
     await supabase
       .from("user_subscriptions")
-      .update({
-        status: subscription.status,
-        current_period_end: periodEnd
-          ? new Date(periodEnd * 1000).toISOString()
-          : null,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq("stripe_subscription_id", subscription.id);
 
-    console.log(`Updated subscription status for ${subscription.id}`);
+    // プラン変更の場合は新しいプランIDを取得して更新
+    if (subscription.items.data[0]?.price.id) {
+      const priceId = subscription.items.data[0].price.id;
+      const planName = getPlanNameFromPriceId(priceId);
+      const monthlyCredits = getMonthlyCreditsFromPlan(planName);
+
+      // プランIDの更新が必要な場合
+      const { data: plans } = await supabase
+        .from("subscription_plans")
+        .select("id")
+        .eq("name", planName)
+        .single();
+
+      if (plans) {
+        // 現在のサブスクリプション情報を取得してユーザーIDを取得
+        const { data: currentSub } = await supabase
+          .from("user_subscriptions")
+          .select("user_id, plan_id")
+          .eq("stripe_subscription_id", subscription.id)
+          .single();
+
+        if (currentSub) {
+          // プランIDを更新
+          await supabase
+            .from("user_subscriptions")
+            .update({ plan_id: plans.id })
+            .eq("stripe_subscription_id", subscription.id);
+
+          // プランが実際に変更された場合（アップグレード/ダウングレード）
+          if (currentSub.plan_id !== plans.id) {
+            // 現在のクレジット情報を取得
+            const { data: currentCredits } = await supabase
+              .from("user_credits")
+              .select("*")
+              .eq("user_id", currentSub.user_id)
+              .single();
+
+            if (currentCredits) {
+              // プラン変更時は即座に新プランのクレジットに更新
+              // 新しい期間終了日を取得（SubscriptionItemから）
+              const newPeriodEnd =
+                subscription.items.data[0]?.current_period_end;
+
+              const { error } = await supabase
+                .from("user_credits")
+                .update({
+                  current_credits: monthlyCredits,
+                  last_reset_date: new Date().toISOString(),
+                  next_reset_date: newPeriodEnd
+                    ? new Date(newPeriodEnd * 1000).toISOString()
+                    : periodEnd
+                    ? new Date(periodEnd * 1000).toISOString()
+                    : null,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq("user_id", currentSub.user_id);
+
+              if (!error) {
+                // クレジット取引履歴に記録
+                await supabase.from("credit_transactions").insert({
+                  user_id: currentSub.user_id,
+                  type: "plan_change",
+                  amount:
+                    monthlyCredits - (currentCredits.current_credits || 0),
+                  balance_after: monthlyCredits,
+                  description: `プラン変更 - ${planName}プランへ`,
+                  created_at: new Date().toISOString(),
+                });
+
+                console.log(
+                  `Credits updated for plan change: ${planName} (${monthlyCredits} credits)`
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+
+    console.log(
+      `Updated subscription status for ${subscription.id}: ${
+        subscription.status
+      }${
+        subscription.cancel_at_period_end ? " (will cancel at period end)" : ""
+      }`
+    );
   } catch (error) {
     console.error("Error updating subscription:", error);
   }

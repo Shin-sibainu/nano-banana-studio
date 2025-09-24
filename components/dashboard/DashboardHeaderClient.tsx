@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   User,
@@ -108,23 +109,24 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
         <motion.div
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.2 }}
-          className="flex items-center gap-3 font-bold text-xl group"
         >
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
-            <div className="relative bg-gradient-to-r from-orange-500 to-red-500 p-2 rounded-lg">
-              <Zap className="h-5 w-5 text-white" />
+          <Link href="/" className="flex items-center gap-3 font-bold text-xl group">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
+              <div className="relative bg-gradient-to-r from-orange-500 to-red-500 p-2 rounded-lg">
+                <Zap className="h-5 w-5 text-white" />
+              </div>
             </div>
-          </div>
-          <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
-            Speed Build AI
-          </span>
-          <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
-            <BarChart3 className="h-3 w-3 text-orange-500" />
-            <span className="text-xs font-semibold text-orange-600">
-              Dashboard
+            <span className="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent group-hover:from-orange-600 group-hover:via-red-600 group-hover:to-pink-600 transition-all duration-300">
+              Speed Build AI
             </span>
-          </div>
+            <div className="flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
+              <BarChart3 className="h-3 w-3 text-orange-500" />
+              <span className="text-xs font-semibold text-orange-600">
+                Dashboard
+              </span>
+            </div>
+          </Link>
         </motion.div>
 
         {/* Search Bar */}

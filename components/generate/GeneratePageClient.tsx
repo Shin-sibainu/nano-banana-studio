@@ -38,7 +38,10 @@ export function GeneratePageClient({
   const [generatedContent, setGeneratedContent] = useState("");
   const [result, setResult] = useState<GenerateContentResult | null>(null);
 
-  const handleGenerated = (content: string, generationResult: GenerateContentResult) => {
+  const handleGenerated = (
+    content: string,
+    generationResult: GenerateContentResult
+  ) => {
     setGeneratedContent(content);
     setResult(generationResult);
   };
@@ -68,7 +71,7 @@ export function GeneratePageClient({
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-4xl font-bold bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
-                コンテンツ生成
+                AIコンテンツ生成
               </h1>
               <p className="text-lg text-muted-foreground mt-2">
                 AIを使って高品質なコンテンツを瞬時に作成

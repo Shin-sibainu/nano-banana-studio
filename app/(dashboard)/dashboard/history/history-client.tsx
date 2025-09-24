@@ -192,16 +192,6 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
-          生成履歴
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          過去に生成したコンテンツを管理・再利用
-        </p>
-      </div>
-
       {/* Statistics */}
       {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
