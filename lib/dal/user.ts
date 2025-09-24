@@ -6,12 +6,17 @@ export interface UserProfile {
   email: string | null
   full_name: string | null
   avatar_url: string | null
-  credits: number
   stripe_customer_id: string | null
-  subscription_status: string | null
-  subscription_end_date: string | null
   created_at: string
   updated_at: string
+}
+
+export interface UserCredits {
+  user_id: string
+  current_credits: number
+  bonus_credits: number
+  bonus_expires_at: string | null
+  total_credits: number
 }
 
 /**
@@ -36,6 +41,36 @@ export const getUserProfile = cache(async (userId: string): Promise<UserProfile 
   }
 
   return data
+})
+
+/**
+ * ユーザーのクレジット情報を取得
+ */
+export const getUserCredits = cache(async (userId: string): Promise<UserCredits | null> => {
+  const supabase = await createClient()
+
+  if (!supabase) {
+    return null
+  }
+
+  const { data, error } = await supabase
+    .from('user_credits')
+    .select('*')
+    .eq('user_id', userId)
+    .single()
+
+  if (error) {
+    console.error('Error fetching user credits:', error)
+    return null
+  }
+
+  // total_creditsを計算
+  const totalCredits = (data?.current_credits || 0) + (data?.bonus_credits || 0)
+
+  return {
+    ...data,
+    total_credits: totalCredits
+  }
 })
 
 /**
@@ -91,7 +126,6 @@ export async function createUserProfile(
   const { error } = await supabase.from('profiles').insert({
     id: userId,
     email,
-    credits: 100, // Default credits for new users
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   })

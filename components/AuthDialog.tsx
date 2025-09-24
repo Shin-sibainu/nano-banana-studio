@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function AuthDialog({
   preventRedirect?: boolean;
 }) {
   const supabase = createClient();
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [loadingProvider, setLoadingProvider] = useState<string | null>(null);
   const [email, setEmail] = useState('');
@@ -83,10 +85,16 @@ export function AuthDialog({
     if (error) {
       setError(error.message);
     } else {
+      // 認証成功
       onOpenChange(false);
-      // リダイレクトしない（呼び出し元で処理）
+      // 即座にページをリフレッシュ
+      router.refresh();
+
+      // 少し待ってからリダイレクト（データ反映を確実にするため）
       if (!preventRedirect) {
-        window.location.href = redirectTo;
+        setTimeout(() => {
+          window.location.href = redirectTo;
+        }, 100);
       }
     }
     setIsLoading(false);
@@ -112,7 +120,22 @@ export function AuthDialog({
     if (error) {
       setError(error.message);
     } else {
-      setMessage('確認メールを送信しました。メールを確認してください。');
+      // サインアップ成功（メール確認なしで自動ログインの場合）
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        // 自動ログインされた場合
+        onOpenChange(false);
+        router.refresh();
+
+        if (!preventRedirect) {
+          setTimeout(() => {
+            window.location.href = redirectTo;
+          }, 100);
+        }
+      } else {
+        // メール確認が必要な場合
+        setMessage('確認メールを送信しました。メールを確認してください。');
+      }
     }
     setIsLoading(false);
   };
