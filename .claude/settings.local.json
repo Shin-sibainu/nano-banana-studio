@@ -75,7 +75,10 @@
       "SlashCommand(/serena \"Search for Dev.AI or Blog Posts database in Notion and create comprehensive blog post about AI image generation implementation in dashboard with technical details, code examples, and best practices\" -full)",
       "mcp__notionApi__API-update-a-block",
       "mcp__notionApi__API-patch-page",
-      "mcp__notionApi__API-retrieve-a-page"
+      "mcp__notionApi__API-retrieve-a-page",
+      "Bash(curl:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
