@@ -814,9 +814,9 @@ const TEST_CARDS = {
 
 ### 13. Stripe Subscription オブジェクトの重要な注意点
 
-**⚠️ TypeScript型定義の不完全性**
+**⚠️ TypeScript 型定義の不完全性**
 
-Stripe Subscriptionオブジェクトで`current_period_end`や`current_period_start`を取得する際、これらのプロパティは実際には`subscription.items.data[0]`に存在します：
+Stripe Subscription オブジェクトで`current_period_end`や`current_period_start`を取得する際、これらのプロパティは実際には`subscription.items.data[0]`に存在します：
 
 ```typescript
 // ❌ TypeScriptエラーになる（型定義が不完全）
@@ -829,7 +829,7 @@ const periodEnd = subscription.items.data[0]?.current_period_end;
 const periodEnd = (subscription.items.data[0] as any)?.current_period_end;
 ```
 
-**Webhook処理での使用例：**
+**Webhook 処理での使用例：**
 
 ```typescript
 // プラン変更時の新しい期間終了日取得
@@ -840,13 +840,13 @@ if (newPeriodEnd) {
   await supabase
     .from("user_credits")
     .update({
-      next_reset_date: new Date(newPeriodEnd * 1000).toISOString()
+      next_reset_date: new Date(newPeriodEnd * 1000).toISOString(),
     })
     .eq("user_id", userId);
 }
 ```
 
-この情報は特にWebhook処理やサブスクリプション更新処理で重要です。
+この情報は特に Webhook 処理やサブスクリプション更新処理で重要です。
 
 ## Development Considerations
 
