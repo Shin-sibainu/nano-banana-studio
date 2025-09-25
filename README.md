@@ -1,6 +1,6 @@
 # 🚀 Speed Build AI - Next.js SaaS Template
 
-AIを活用した画像生成SaaSアプリケーションのフルスタックテンプレート。Stripe決済、Supabase認証、MCP統合済み。
+AI を活用した画像生成 SaaS アプリケーションのフルスタックテンプレート。Stripe 決済、Supabase 認証、MCP 統合済み。
 
 ![Speed Build AI](https://img.shields.io/badge/Next.js-15.5-black?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
@@ -9,23 +9,23 @@ AIを活用した画像生成SaaSアプリケーションのフルスタック�
 
 ## ✨ 主な機能
 
-- 🎨 **AI画像生成** - Google Gemini APIを使用した高品質な画像生成
-- 💳 **Stripe決済** - サブスクリプション・買い切りプラン対応
-- 🔐 **Supabase認証** - メール認証、ソーシャルログイン対応
+- 🎨 **AI 画像生成** - Google Gemini API を使用した高品質な画像生成
+- 💳 **Stripe 決済** - サブスクリプション・買い切りプラン対応
+- 🔐 **Supabase 認証** - メール認証、ソーシャルログイン対応
 - 📊 **ダッシュボード** - ユーザー分析、使用状況の可視化
 - 🎯 **クレジットシステム** - 月次クレジット制の実装済み
-- 🌐 **MCP対応** - Claude Code連携で開発効率10倍
+- 🌐 **MCP 対応** - Claude Code 連携で開発効率 10 倍
 - 📱 **完全レスポンシブ** - モバイルファーストデザイン
 - 🌙 **ダークモード** - システム連動のテーマ切り替え
 
 ## 📋 必要な環境
 
-- Node.js 18.17以上
+- Node.js 18.17 以上
 - npm または yarn
 - Git
-- Supabaseアカウント
-- Stripeアカウント
-- Google AI Studio APIキー（Gemini用）
+- Supabase アカウント
+- Stripe アカウント
+- Google AI Studio API キー（Gemini 用）
 
 ## 🛠️ セットアップ手順
 
@@ -71,11 +71,11 @@ GEMINI_API_KEY=your_gemini_api_key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-### 3️⃣ Supabaseのセットアップ
+### 3️⃣ Supabase のセットアップ
 
 #### データベーステーブルの作成
 
-Supabase Dashboardで以下のSQLを実行：
+Supabase Dashboard で以下の SQL を実行：
 
 ```sql
 -- プロフィールテーブル
@@ -144,9 +144,9 @@ CREATE POLICY "Users can view own credits" ON user_credits
   FOR SELECT USING (auth.uid() = user_id);
 ```
 
-### 4️⃣ Stripeのセットアップ
+### 4️⃣ Stripe のセットアップ
 
-#### 1. Stripe CLIのインストール
+#### 1. Stripe CLI のインストール
 
 ```bash
 # macOS
@@ -159,7 +159,7 @@ scoop install stripe
 # https://stripe.com/docs/stripe-cli#install
 ```
 
-#### 2. Webhook設定（ローカル開発）
+#### 2. Webhook 設定（ローカル開発）
 
 ```bash
 # Stripeにログイン
@@ -173,16 +173,16 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 #### 3. 商品と価格の作成
 
-Stripe Dashboardで商品を作成し、価格IDを取得：
+Stripe Dashboard で商品を作成し、価格 ID を取得：
 
 1. [Stripe Dashboard](https://dashboard.stripe.com/test/products)にアクセス
 2. 「商品を追加」をクリック
 3. 商品名と価格を設定
-4. 価格IDをコピー（`price_xxx`形式）
+4. 価格 ID をコピー（`price_xxx`形式）
 
-### 5️⃣ MCPサーバーの設定（オプション）
+### 5️⃣ MCP サーバーの設定（オプション）
 
-Claude Codeを使用する場合：
+Claude Code を使用する場合：
 
 ```bash
 # .mcp.jsonファイルを作成
@@ -201,9 +201,9 @@ npm run dev
 # http://localhost:3000
 ```
 
-## 🚀 Vercelへのデプロイ
+## 🚀 Vercel へのデプロイ
 
-### 方法1: Vercel CLIを使用
+### 方法 1: Vercel CLI を使用
 
 ```bash
 # Vercel CLIをインストール
@@ -217,24 +217,27 @@ vercel
 # - 環境変数を設定
 ```
 
-### 方法2: GitHub連携（推奨）
+### 方法 2: GitHub 連携（推奨）
 
-1. **GitHubにプッシュ**
+1. **GitHub にプッシュ**
+
 ```bash
 git add .
 git commit -m "Initial commit"
 git push origin main
 ```
 
-2. **Vercelでインポート**
+2. **Vercel でインポート**
+
    - [Vercel Dashboard](https://vercel.com/new)にアクセス
    - 「Import Git Repository」をクリック
    - リポジトリを選択
 
 3. **環境変数の設定**
+
    - プロジェクト設定から「Environment Variables」
    - `.env.local`の内容をすべて追加
-   - `NEXT_PUBLIC_APP_URL`を本番URLに更新
+   - `NEXT_PUBLIC_APP_URL`を本番 URL に更新
 
 4. **デプロイ**
    - 「Deploy」をクリック
@@ -244,17 +247,17 @@ git push origin main
 
 #### Stripe Webhook（本番環境）
 
-1. Stripe Dashboardで「開発者」→「Webhook」
+1. Stripe Dashboard で「開発者」→「Webhook」
 2. エンドポイントを追加: `https://yourdomain.com/api/webhooks/stripe`
 3. イベントを選択:
    - `checkout.session.completed`
    - `customer.subscription.*`
    - `invoice.*`
-4. Signing Secretを環境変数に設定
+4. Signing Secret を環境変数に設定
 
-#### Supabase設定
+#### Supabase 設定
 
-1. Authentication → URL Configurationで以下を設定：
+1. Authentication → URL Configuration で以下を設定：
    - Site URL: `https://yourdomain.com`
    - Redirect URLs: `https://yourdomain.com/*`
 
@@ -323,7 +326,7 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID > lib/database.ty
 問題が発生した場合:
 
 1. [Issues](https://github.com/yourusername/speed-build-ai/issues)を確認
-2. 新しいIssueを作成
+2. 新しい Issue を作成
 3. [Discord](https://discord.gg/yourdiscord)で質問
 
 ## 📄 ライセンス
