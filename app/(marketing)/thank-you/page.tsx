@@ -11,8 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   CheckCircle,
@@ -24,25 +22,41 @@ import {
   FileDown,
   AlertCircle,
   Loader2,
+  Shield,
 } from "lucide-react";
-import { submitGithubUsername, verifyPurchase } from "@/app/actions/github";
+import { verifyPurchase, linkGithubAccount } from "@/app/actions/github";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 
 function ThankYouContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
-  const [githubUsername, setGithubUsername] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const githubAuth = searchParams.get("github_auth");
+  const githubUsername = searchParams.get("github_username");
+  const githubEmail = searchParams.get("github_email");
   const [invitationSent, setInvitationSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [purchaseDetails, setPurchaseDetails] = useState<any>(null);
   const [isVerifying, setIsVerifying] = useState(true);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [githubUser, setGithubUser] = useState<any>(null);
+  const supabase = createClient();
 
   useEffect(() => {
     if (sessionId) {
       verifyPurchaseSession();
     }
-  }, [sessionId]);
+    // GitHubユーザー名がパラメータで渡された場合、直接リンク処理を実行
+    if (githubAuth === "success" && githubUsername && sessionId) {
+      console.log("GitHub auth success with username:", githubUsername);
+      console.log("GitHub email:", githubEmail);
+      handleGithubLink(githubUsername, githubEmail || undefined);
+    } else if (githubAuth === "success" && sessionId) {
+      // パラメータにユーザー名がない場合は、セッションから取得を試みる
+      checkGithubAuth();
+    }
+  }, [sessionId, githubAuth, githubUsername, githubEmail]);
 
   const verifyPurchaseSession = async () => {
     try {
@@ -63,30 +77,104 @@ function ThankYouContent() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!githubUsername.trim() || !sessionId) return;
+  const checkGithubAuth = async () => {
+    if (!supabase) {
+      console.error("Supabase client not available");
+      return;
+    }
 
-    setIsSubmitting(true);
+    console.log("Checking GitHub auth...");
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error) {
+      console.error("Error getting user:", error);
+      return;
+    }
+
+    console.log("User data:", user);
+    console.log("User metadata:", user?.user_metadata);
+    console.log("App metadata:", user?.app_metadata);
+
+    if (user && user.app_metadata?.provider === "github") {
+      setGithubUser(user);
+
+      // GitHub認証成功後、自動的にリポジトリアクセスを付与
+      const username =
+        user.user_metadata?.user_name || user.user_metadata?.preferred_username;
+      console.log("GitHub username:", username);
+
+      if (username && sessionId) {
+        console.log("Linking GitHub account...");
+        await handleGithubLink(username);
+      } else {
+        console.log("Missing username or sessionId:", { username, sessionId });
+      }
+    } else {
+      console.log("User not from GitHub provider or no user");
+    }
+  };
+
+  const handleGithubAuth = async () => {
+    if (!supabase) {
+      toast.error("Supabaseが設定されていません");
+      return;
+    }
+
+    setIsAuthenticating(true);
     setError(null);
 
     try {
-      const result = await submitGithubUsername(sessionId, githubUsername);
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "github",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?session_id=${sessionId}`,
+          scopes: "read:user user:email",
+        },
+      });
+
+      if (error) {
+        setError("GitHub認証に失敗しました");
+        console.error("GitHub auth error:", error);
+      }
+    } catch (err) {
+      setError("認証中にエラーが発生しました");
+      console.error("Auth error:", err);
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleGithubLink = async (username: string, email?: string) => {
+    if (!sessionId) {
+      console.error("No sessionId available");
+      return;
+    }
+
+    console.log("Linking GitHub account:", { sessionId, username, email });
+
+    try {
+      const result = await linkGithubAccount(sessionId, username, email);
+      console.log("Link result:", result);
 
       if (result.success) {
         setInvitationSent(true);
+        toast.success("GitHubリポジトリへのアクセス権を付与しました！");
       } else {
-        setError(result.error || "エラーが発生しました");
+        console.error("Link failed:", result.error);
+        setError(result.error || "リポジトリアクセスの設定に失敗しました");
       }
     } catch (err) {
-      setError("送信中にエラーが発生しました");
-    } finally {
-      setIsSubmitting(false);
+      console.error("Error linking GitHub account:", err);
+      setError("エラーが発生しました");
     }
   };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
+    toast.success("コピーしました");
   };
 
   if (isVerifying) {
@@ -133,7 +221,9 @@ function ThankYouContent() {
             >
               <CheckCircle className="h-10 w-10 text-green-600" />
             </motion.div>
-            <h1 className="text-4xl font-bold mb-2">ご購入ありがとうございます！</h1>
+            <h1 className="text-4xl font-bold mb-2">
+              ご購入ありがとうございます！
+            </h1>
             <p className="text-muted-foreground text-lg">
               Speed Build AIテンプレートへようこそ
             </p>
@@ -149,62 +239,131 @@ function ThankYouContent() {
                   GitHubリポジトリアクセス
                 </CardTitle>
                 <CardDescription>
-                  プライベートリポジトリへのアクセス権を取得
+                  購入者限定のプライベートリポジトリへアクセス
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {!invitationSent ? (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="github">GitHubユーザー名</Label>
-                      <Input
-                        id="github"
-                        placeholder="your-github-username"
-                        value={githubUsername}
-                        onChange={(e) => setGithubUsername(e.target.value)}
-                        disabled={isSubmitting}
-                        required
-                      />
-                      <p className="text-sm text-muted-foreground">
-                        招待を送信するGitHubアカウントのユーザー名を入力してください
-                      </p>
-                    </div>
+                  <div className="space-y-4">
+                    <Alert className="border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/20">
+                      <Shield className="h-4 w-4 text-blue-600" />
+                      <AlertTitle>セキュアなアクセス管理</AlertTitle>
+                      <AlertDescription className="mt-2">
+                        GitHubアカウントで認証することで、購入者のみがリポジトリにアクセスできるようになります。
+                        あなたのGitHubユーザー名が自動的に取得され、アクセス権が付与されます。
+                      </AlertDescription>
+                    </Alert>
 
-                    {error && (
-                      <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertDescription>{error}</AlertDescription>
+                    {githubUser || githubUsername ? (
+                      <Alert className="border-green-500/50 bg-green-50/50 dark:bg-green-950/20">
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                        <AlertTitle>GitHub認証完了</AlertTitle>
+                        <AlertDescription className="mt-2">
+                          <p>
+                            GitHubアカウント:{" "}
+                            <strong>
+                              @
+                              {githubUsername ||
+                                githubUser?.user_metadata?.user_name}
+                            </strong>
+                          </p>
+                          <p>アクセス権を設定中...</p>
+                        </AlertDescription>
                       </Alert>
-                    )}
+                    ) : (
+                      <>
+                        {error && (
+                          <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertDescription>{error}</AlertDescription>
+                          </Alert>
+                        )}
 
-                    <Button
-                      type="submit"
-                      className="w-full"
-                      disabled={isSubmitting || !githubUsername.trim()}
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          送信中...
-                        </>
-                      ) : (
-                        <>
-                          <Github className="mr-2 h-4 w-4" />
-                          招待を送信
-                        </>
-                      )}
-                    </Button>
-                  </form>
+                        <Button
+                          onClick={handleGithubAuth}
+                          className="w-full"
+                          size="lg"
+                          disabled={isAuthenticating}
+                        >
+                          {isAuthenticating ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              認証中...
+                            </>
+                          ) : (
+                            <>
+                              <Github className="mr-2 h-4 w-4" />
+                              GitHubで認証してアクセス権を取得
+                            </>
+                          )}
+                        </Button>
+
+                        <p className="text-sm text-muted-foreground text-center">
+                          認証後、自動的にリポジトリへのアクセス権が付与されます
+                        </p>
+                      </>
+                    )}
+                  </div>
                 ) : (
                   <Alert className="border-green-500/50 bg-green-50/50 dark:bg-green-950/20">
                     <CheckCircle className="h-4 w-4 text-green-600" />
-                    <AlertTitle>招待を送信しました！</AlertTitle>
-                    <AlertDescription className="mt-2">
-                      <p className="mb-2">
-                        GitHubアカウント <strong>@{purchaseDetails.github_username || githubUsername}</strong> に
-                        リポジトリへの招待を送信しました。
+                    <AlertTitle>アクセス権を付与しました！</AlertTitle>
+                    <AlertDescription className="mt-2 space-y-3">
+                      <p>
+                        GitHubアカウント{" "}
+                        <strong>
+                          @
+                          {purchaseDetails.github_username ||
+                            githubUsername ||
+                            githubUser?.user_metadata?.user_name}
+                        </strong>{" "}
+                        に リポジトリへのアクセス権を付与しました。
                       </p>
-                      <p>GitHubからの招待メールをご確認ください。</p>
+                      <div className="space-y-2">
+                        <p className="text-sm">
+                          以下のリンクから招待を確認できます：
+                        </p>
+                        <div className="flex flex-col gap-2">
+                          <Link
+                            href="https://github.com/notifications"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full justify-start"
+                            >
+                              <Github className="mr-2 h-4 w-4" />
+                              GitHub通知で招待を確認する
+                            </Button>
+                          </Link>
+                          <Link
+                            href={`https://github.com/${
+                              process.env.NEXT_PUBLIC_GITHUB_REPO_OWNER ||
+                              "Shin-sibainu"
+                            }/${
+                              process.env.NEXT_PUBLIC_GITHUB_REPO_NAME ||
+                              "speed-build-ai-template"
+                            }`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full justify-start"
+                            >
+                              <Github className="mr-2 h-4 w-4" />
+                              リポジトリを表示（招待承認後）
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        ※
+                        メールが届かない場合は、上のボタンから直接確認してください
+                      </p>
                     </AlertDescription>
                   </Alert>
                 )}
@@ -226,9 +385,9 @@ function ThankYouContent() {
                       1
                     </div>
                     <div>
-                      <p className="font-medium">メールを確認</p>
+                      <p className="font-medium">GitHub認証を完了</p>
                       <p className="text-sm text-muted-foreground">
-                        購入確認メールとGitHub招待メールが届きます
+                        上のボタンからGitHubで認証してください
                       </p>
                     </div>
                   </div>
@@ -238,9 +397,22 @@ function ThankYouContent() {
                       2
                     </div>
                     <div>
+                      <p className="font-medium">メールを確認</p>
+                      <p className="text-sm text-muted-foreground">
+                        GitHubからのリポジトリ招待メールを確認して承認
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-sm font-semibold">
+                      3
+                    </div>
+                    <div>
                       <p className="font-medium">リポジトリをクローン</p>
                       <div className="mt-2 p-2 bg-muted rounded-md font-mono text-sm">
-                        git clone https://github.com/Shin-sibainu/Speed-Build-AI.git
+                        git clone
+                        https://github.com/Shin-sibainu/Speed-Build-AI.git
                       </div>
                       <Button
                         size="sm"
@@ -260,7 +432,7 @@ function ThankYouContent() {
 
                   <div className="flex gap-3">
                     <div className="flex-shrink-0 w-8 h-8 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-sm font-semibold">
-                      3
+                      4
                     </div>
                     <div>
                       <p className="font-medium">セットアップ</p>
@@ -291,30 +463,6 @@ function ThankYouContent() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-3">
-                  <Link
-                    href="https://github.com/Shin-sibainu/Speed-Build-AI#readme"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button variant="outline" className="w-full justify-start">
-                      <FileDown className="mr-2 h-4 w-4" />
-                      セットアップドキュメント
-                    </Button>
-                  </Link>
-
-                  {purchaseDetails?.product_type === "guide" && (
-                    <Link
-                      href="#"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button variant="outline" className="w-full justify-start">
-                        <Book className="mr-2 h-4 w-4" />
-                        動画ガイド & チュートリアル
-                      </Button>
-                    </Link>
-                  )}
-
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -337,11 +485,13 @@ function ThankYouContent() {
 
 export default function ThankYouPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      }
+    >
       <ThankYouContent />
     </Suspense>
   );

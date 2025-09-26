@@ -179,22 +179,31 @@ export function ImageGenerationClient({ initialCredits = 0 }: ImageGenerationCli
 
   const handleDownload = async (imageUrl: string, index: number) => {
     try {
+      // ファイル名を生成（日本語対応）
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 19);
+      const fileName = `AI生成画像_${timestamp}_${index + 1}.png`;
+
       // Data URLの場合の処理
       if (imageUrl.startsWith('data:')) {
         const link = document.createElement('a');
         link.href = imageUrl;
-        link.download = `generated-image-${index + 1}.png`;
+        link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
       } else {
-        // 通常のURLの場合
-        const response = await fetch(imageUrl);
+        // APIプロキシ経由でダウンロード（CORS回避）
+        const response = await fetch(`/api/download/image?url=${encodeURIComponent(imageUrl)}`);
+
+        if (!response.ok) {
+          throw new Error('Download failed');
+        }
+
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `generated-image-${index + 1}.png`;
+        link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -202,6 +211,7 @@ export function ImageGenerationClient({ initialCredits = 0 }: ImageGenerationCli
       }
       toast.success(`画像${index + 1}をダウンロードしました`);
     } catch (error) {
+      console.error('Download error:', error);
       toast.error('ダウンロードに失敗しました');
     }
   };

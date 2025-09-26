@@ -2,6 +2,9 @@
 
 AI を活用した画像生成 SaaS アプリケーションのフルスタックテンプレート。Stripe 決済、Supabase 認証、MCP 統合済み。
 
+> ⚠️ **このリポジトリは購入者限定のプライベートリポジトリです**
+> アクセスには購入とGitHub認証が必要です。[購入はこちら](https://your-domain.com)
+
 ![Speed Build AI](https://img.shields.io/badge/Next.js-15.5-black?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
 ![Supabase](https://img.shields.io/badge/Supabase-Ready-green?style=flat-square&logo=supabase)
@@ -32,11 +35,11 @@ AI を活用した画像生成 SaaS アプリケーションのフルスタッ�
 ### 1️⃣ リポジトリのクローン
 
 ```bash
-# リポジトリをクローン
-git clone https://github.com/yourusername/speed-build-ai.git
+# リポジトリをクローン（購入者限定）
+git clone https://github.com/Shin-sibainu/Speed-Build-AI.git
 
 # プロジェクトディレクトリに移動
-cd speed-build-ai
+cd Speed-Build-AI
 
 # 依存関係をインストール
 npm install
@@ -325,9 +328,9 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID > lib/database.ty
 
 問題が発生した場合:
 
-1. [Issues](https://github.com/yourusername/speed-build-ai/issues)を確認
+1. [Issues](https://github.com/Shin-sibainu/Speed-Build-AI/issues)を確認
 2. 新しい Issue を作成
-3. [Discord](https://discord.gg/yourdiscord)で質問
+3. サポートメールで質問: support@example.com
 
 ## 📄 ライセンス
 
