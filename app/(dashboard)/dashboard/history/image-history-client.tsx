@@ -147,18 +147,31 @@ export default function ImageHistoryClient() {
   // 画像ダウンロード
   const handleDownload = async (imageUrl: string, prompt: string) => {
     try {
-      const response = await fetch(imageUrl);
+      // APIルート経由でダウンロード（CORS回避）
+      const response = await fetch(`/api/download/image?url=${encodeURIComponent(imageUrl)}`);
+
+      if (!response.ok) {
+        throw new Error("Download failed");
+      }
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${prompt.substring(0, 30)}.png`;
+
+      // ファイル名を生成（日本語対応）
+      const timestamp = new Date().toISOString().split('T')[0];
+      const shortPrompt = prompt.substring(0, 20);
+      // 日本語を含むファイル名をそのまま使用（ブラウザが自動的にエンコード）
+      a.download = `AI画像_${shortPrompt}_${timestamp}.png`;
+
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
       toast.success("画像をダウンロードしました");
     } catch (error) {
+      console.error("Download error:", error);
       toast.error("ダウンロードに失敗しました");
     }
   };
