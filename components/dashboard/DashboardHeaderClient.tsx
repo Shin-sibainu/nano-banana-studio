@@ -81,8 +81,8 @@ export function DashboardHeaderClient({ userData }: DashboardHeaderProps) {
     const supabase = createClient();
     if (supabase) {
       await supabase.auth.signOut();
-      router.push('/');
-      router.refresh();
+      // ログアウト後、ホームページへリダイレクトして強制的にリロード
+      window.location.href = '/';
     }
   };
 

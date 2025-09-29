@@ -31,6 +31,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import { generateImageWithGemini } from '@/app/actions/image';
+import { AuthDialog } from '@/components/AuthDialog';
 
 const imageStyles = [
   {
@@ -142,6 +143,7 @@ export function ImageGenerationClient({ initialCredits = 0 }: ImageGenerationCli
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [enhancePrompt, setEnhancePrompt] = useState(true);
   const [creditsRemaining, setCreditsRemaining] = useState(initialCredits);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
 
   const handleGenerate = async () => {
     if (!prompt) {
@@ -168,7 +170,12 @@ export function ImageGenerationClient({ initialCredits = 0 }: ImageGenerationCli
         // ヘッダーのクレジット表示を更新
         router.refresh();
       } else {
-        toast.error(result.error || '画像生成に失敗しました');
+        // ログインが必要な場合は認証ダイアログを表示
+        if (result.error === "ログインが必要です") {
+          setAuthDialogOpen(true);
+        } else {
+          toast.error(result.error || '画像生成に失敗しました');
+        }
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'エラーが発生しました');
@@ -616,6 +623,14 @@ export function ImageGenerationClient({ initialCredits = 0 }: ImageGenerationCli
           </Card>
         </motion.div>
       </div>
+
+      {/* Auth Dialog */}
+      <AuthDialog
+        open={authDialogOpen}
+        onOpenChange={setAuthDialogOpen}
+        redirectTo="/dashboard/image"
+        preventRedirect={false}
+      />
     </div>
   );
 }

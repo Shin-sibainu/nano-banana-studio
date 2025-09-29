@@ -56,6 +56,7 @@ function ThankYouContent() {
       // パラメータにユーザー名がない場合は、セッションから取得を試みる
       checkGithubAuth();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, githubAuth, githubUsername, githubEmail]);
 
   const verifyPurchaseSession = async () => {

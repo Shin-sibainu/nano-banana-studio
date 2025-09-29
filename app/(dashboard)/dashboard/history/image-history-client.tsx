@@ -76,10 +76,18 @@ const styleLabels: { [key: string]: string } = {
   default: "デフォルト",
 };
 
-export default function ImageHistoryClient() {
-  const [history, setHistory] = useState<ImageGenerationHistory[]>([]);
-  const [stats, setStats] = useState<ImageGenerationStats | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+interface ImageHistoryClientProps {
+  initialHistory?: ImageGenerationHistory[];
+  initialStats?: ImageGenerationStats | null;
+}
+
+export default function ImageHistoryClient({
+  initialHistory = [],
+  initialStats = null
+}: ImageHistoryClientProps) {
+  const [history, setHistory] = useState<ImageGenerationHistory[]>(initialHistory);
+  const [stats, setStats] = useState<ImageGenerationStats | null>(initialStats);
+  const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStyle, setFilterStyle] = useState("all");
   const [selectedImage, setSelectedImage] =
@@ -114,7 +122,10 @@ export default function ImageHistoryClient() {
   };
 
   useEffect(() => {
-    fetchData();
+    if (!initialHistory || initialHistory.length === 0) {
+      fetchData();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 検索とフィルタリング
@@ -124,6 +135,7 @@ export default function ImageHistoryClient() {
     }, 500);
 
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, filterStyle]);
 
   // 画像削除
