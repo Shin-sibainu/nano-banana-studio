@@ -1,19 +1,64 @@
+import { Suspense } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getGenerationHistory, getGenerationStats } from "@/app/actions/generation-history";
 import { getImageGenerationHistory, getImageGenerationStats } from "@/app/actions/image-history";
 import HistoryClient from "./history-client";
 import ImageHistoryClient from "./image-history-client";
 import { FileText, ImageIcon } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function HistoryPage() {
-  // サーバーサイドでデータを取得
-  const [historyResult, stats, imageHistoryResult, imageStats] = await Promise.all([
+// テキスト履歴セクション
+async function TextHistorySection() {
+  const [historyResult, stats] = await Promise.all([
     getGenerationHistory(50, 0),
-    getGenerationStats(),
+    getGenerationStats()
+  ]);
+
+  return (
+    <HistoryClient
+      initialHistory={historyResult.data}
+      initialStats={stats}
+    />
+  );
+}
+
+// 画像履歴セクション
+async function ImageHistorySection() {
+  const [historyResult, stats] = await Promise.all([
     getImageGenerationHistory(50, 0),
     getImageGenerationStats()
   ]);
 
+  return (
+    <ImageHistoryClient
+      initialHistory={historyResult.data}
+      initialStats={stats}
+    />
+  );
+}
+
+// スケルトンローダーコンポーネント
+function HistorySkeleton() {
+  return (
+    <div className="space-y-6">
+      {/* Stats Cards Skeleton */}
+      <div className="grid gap-4 md:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 w-full" />
+        ))}
+      </div>
+
+      {/* History List Skeleton */}
+      <div className="space-y-4">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-20 w-full" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function HistoryPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -40,14 +85,15 @@ export default async function HistoryPage() {
         </TabsList>
 
         <TabsContent value="text" className="mt-6">
-          <HistoryClient
-            initialHistory={historyResult.data}
-            initialStats={stats}
-          />
+          <Suspense fallback={<HistorySkeleton />}>
+            <TextHistorySection />
+          </Suspense>
         </TabsContent>
 
         <TabsContent value="image" className="mt-6">
-          <ImageHistoryClient />
+          <Suspense fallback={<HistorySkeleton />}>
+            <ImageHistorySection />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </div>

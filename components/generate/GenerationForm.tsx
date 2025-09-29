@@ -35,6 +35,7 @@ import { generateContent } from "@/app/actions/generate";
 import { type GenerateContentResult } from "@/lib/generation/helpers";
 import { type ContentType } from "@/lib/gemini/client";
 import { toneOptions } from "./templates";
+import { AuthDialog } from "@/components/AuthDialog";
 
 interface GenerationFormProps {
   selectedTemplate: ContentType;
@@ -54,6 +55,7 @@ export function GenerationForm({
   const [additionalInstructions, setAdditionalInstructions] = useState("");
   const [keywords, setKeywords] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
 
   const handleGenerate = async () => {
     if (!topic) {
@@ -88,7 +90,16 @@ export function GenerationForm({
         // ヘッダーのクレジット表示を更新
         router.refresh();
       } else {
-        toast.error(result.error || "生成に失敗しました");
+        // デバッグ用ログ
+        console.log("Generation error:", result.error);
+
+        // ログインが必要な場合は認証ダイアログを表示
+        if (result.error === "ログインが必要です") {
+          console.log("Opening auth dialog...");
+          setAuthDialogOpen(true);
+        } else {
+          toast.error(result.error || "生成に失敗しました");
+        }
       }
     } catch (err) {
       toast.error(
@@ -280,6 +291,14 @@ export function GenerationForm({
           </Button>
         </CardContent>
       </Card>
+
+      {/* Auth Dialog */}
+      <AuthDialog
+        open={authDialogOpen}
+        onOpenChange={setAuthDialogOpen}
+        redirectTo="/dashboard/generate"
+        preventRedirect={false}
+      />
     </motion.div>
   );
 }
