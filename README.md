@@ -3,7 +3,7 @@
 AI を活用した画像生成 SaaS アプリケーションのフルスタックテンプレート。Stripe 決済、Supabase 認証、MCP 統合済み。
 
 > ⚠️ **このリポジトリは購入者限定のプライベートリポジトリです**
-> アクセスには購入とGitHub認証が必要です。[購入はこちら](https://your-domain.com)
+> アクセスには購入と GitHub 認証が必要です。[購入はこちら](https://your-domain.com)
 
 ![Speed Build AI](https://img.shields.io/badge/Next.js-15.5-black?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
@@ -23,8 +23,8 @@ AI を活用した画像生成 SaaS アプリケーションのフルスタッ�
 
 ## 📋 必要な環境
 
-- Node.js 18.17 以上
-- npm または yarn
+- Node.js 22.10 以上を推奨
+- npm
 - Git
 - Supabase アカウント
 - Stripe アカウント

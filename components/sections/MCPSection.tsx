@@ -45,9 +45,9 @@ export function MCPSection() {
     },
     {
       icon: Globe,
-      title: "人気MCP",
+      title: "人気MCP 8種類搭載",
       description:
-        "個人開発で人気のMCPを8つ搭載。開発効率を5~10倍に押し上げます",
+        "Supabase、Stripe、Serena、Context7、Notion、Playwright、Chrome DevTools、Figmaの8つのMCPを搭載。開発効率を5~10倍に向上",
       gradient: "from-green-500 to-emerald-500",
     },
   ];
@@ -82,6 +82,16 @@ export function MCPSection() {
       icon: Globe,
       label: "Playwright",
       description: "ブラウザ自動化",
+    },
+    {
+      icon: Cpu,
+      label: "Chrome DevTools",
+      description: "デバッグ・パフォーマンス分析",
+    },
+    {
+      icon: Sparkles,
+      label: "Figma",
+      description: "デザイン連携・UI/UX設計",
     },
   ];
 
@@ -178,7 +188,7 @@ export function MCPSection() {
               </h3>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
               {capabilities.map((capability, index) => (
                 <motion.div
                   key={index}
@@ -242,11 +252,7 @@ export function MCPSection() {
         "STRIPE_SECRET_KEY": "YOUR_STRIPE_SECRET_KEY"
       }
     },
-    "serena": {
-      "command": "cmd",
-      "args": ["/c", "uvx", "--from", "git+https://github.com/oraios/serena",
-               "serena", "start-mcp-server", "--context", "ide-assistant"]
-    }
+    and more...
   }
 }`}
                 </code>

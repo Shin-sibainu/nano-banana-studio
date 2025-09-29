@@ -2,29 +2,33 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "Speed Build AI - AIコンテンツ生成プラットフォーム",
+    default: "Speed Build AI - Next.js AI SaaS Boilerplate",
     template: "%s | Speed Build AI",
   },
   description:
-    "AIを活用して高品質なコンテンツを瞬時に生成。ブログ記事、メール、SNS投稿など、あらゆるコンテンツ作成を効率化するプラットフォーム。",
+    "プロダクション対応のNext.js AI SaaSボイラーテンプレート。Supabase認証、Stripe決済、AI機能統合済み。数分でAIプロダクトを立ち上げ可能。",
   keywords: [
-    "AI",
-    "コンテンツ生成",
-    "ブログ",
-    "記事作成",
-    "自動生成",
+    "Next.js",
+    "AI SaaS",
+    "ボイラーテンプレート",
+    "Supabase",
+    "Stripe",
+    "TypeScript",
+    "Tailwind CSS",
+    "shadcn/ui",
     "GPT",
     "Gemini",
-    "ライティング支援",
-    "SEO",
-    "コピーライティング",
+    "Claude",
+    "スターターキット",
+    "テンプレート",
   ],
-  authors: [{ name: "Speed Build AI Team" }],
+  authors: [{ name: "Speed Build AI" }],
   creator: "Speed Build AI",
   publisher: "Speed Build AI",
   formatDetection: {
@@ -36,9 +40,9 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "https://speed-build-ai.com"
   ),
   openGraph: {
-    title: "Speed Build AI - AIコンテンツ生成プラットフォーム",
+    title: "Speed Build AI - Next.js AI SaaS Boilerplate",
     description:
-      "AIを活用して高品質なコンテンツを瞬時に生成。ブログ記事、メール、SNS投稿など、あらゆるコンテンツ作成を効率化。",
+      "プロダクション対応のAI SaaSボイラーテンプレート。認証・決済・AI機能を統合済み。今すぐAIプロダクトの開発を開始。",
     url: "/",
     siteName: "Speed Build AI",
     images: [
@@ -46,7 +50,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Speed Build AI - AIコンテンツ生成プラットフォーム",
+        alt: "Speed Build AI - Next.js AI SaaS Boilerplate",
       },
     ],
     locale: "ja_JP",
@@ -54,9 +58,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Speed Build AI - AIコンテンツ生成プラットフォーム",
+    title: "Speed Build AI - Next.js AI SaaS Boilerplate",
     description:
-      "AIを活用して高品質なコンテンツを瞬時に生成。効率的なコンテンツ作成を実現。",
+      "プロダクション対応のAI SaaSテンプレート。認証・決済・AI機能統合済み。",
     images: ["/twitter-image.png"],
     creator: "@speedbuildai",
   },
@@ -103,6 +107,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.className} antialiased`}>
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <GoogleAnalytics
+            measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+          />
+        )}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>

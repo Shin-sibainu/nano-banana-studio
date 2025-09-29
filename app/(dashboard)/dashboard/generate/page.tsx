@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { getCurrentUserWithProfile } from "@/app/actions/user";
 import { getGenerationHistory } from "@/app/actions/generate";
 import { GeneratePageClient } from "@/components/generate/GeneratePageClient";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function formatTimeAgo(date: string | Date): string {
   const now = new Date();
@@ -21,9 +23,14 @@ function formatTimeAgo(date: string | Date): string {
   }
 }
 
-export default async function GeneratePage() {
-  // サーバーサイドでユーザーデータと履歴を取得
+// ユーザーデータ取得コンポーネント
+async function UserDataSection() {
   const userData = await getCurrentUserWithProfile();
+  return userData?.credits?.total_credits || 0;
+}
+
+// 履歴データ取得コンポーネント
+async function HistorySection() {
   const historyData = await getGenerationHistory(10, 0);
 
   // 今日の使用統計を計算
@@ -50,14 +57,58 @@ export default async function GeneratePage() {
     type: item.content_type,
   }));
 
+  return {
+    recentHistory,
+    usageStats: {
+      generationsToday,
+      tokensUsed: tokensUsedToday,
+    },
+  };
+}
+
+// ローディングコンポーネント
+function GeneratePageSkeleton() {
+  return (
+    <div className="space-y-6 p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <Skeleton className="h-[400px] w-full" />
+        </div>
+        <div className="space-y-6">
+          <Skeleton className="h-[200px] w-full" />
+          <Skeleton className="h-[300px] w-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// メインコンポーネント（ストリーミング対応）
+export default async function GeneratePage() {
+  return (
+    <Suspense fallback={<GeneratePageSkeleton />}>
+      <GeneratePageWrapper />
+    </Suspense>
+  );
+}
+
+// ラッパーコンポーネント
+async function GeneratePageWrapper() {
+  // 並列でデータ取得を開始
+  const creditsPromise = UserDataSection();
+  const historyPromise = HistorySection();
+
+  // 並列で待機
+  const [credits, historyData] = await Promise.all([
+    creditsPromise,
+    historyPromise,
+  ]);
+
   return (
     <GeneratePageClient
-      initialCredits={userData?.credits?.total_credits || 0}
-      recentHistory={recentHistory}
-      usageStats={{
-        generationsToday,
-        tokensUsed: tokensUsedToday,
-      }}
+      initialCredits={credits}
+      recentHistory={historyData.recentHistory}
+      usageStats={historyData.usageStats}
     />
   );
 }
