@@ -28,6 +28,7 @@ import { verifyPurchase, linkGithubAccount } from "@/app/actions/github";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
+import { authLogger } from "@/lib/logger";
 
 function ThankYouContent() {
   const searchParams = useSearchParams();
@@ -49,8 +50,8 @@ function ThankYouContent() {
     }
     // GitHubユーザー名がパラメータで渡された場合、直接リンク処理を実行
     if (githubAuth === "success" && githubUsername && sessionId) {
-      console.log("GitHub auth success with username:", githubUsername);
-      console.log("GitHub email:", githubEmail);
+      authLogger.log("GitHub auth success with username:", githubUsername);
+      authLogger.log("GitHub email:", githubEmail);
       handleGithubLink(githubUsername, githubEmail || undefined);
     } else if (githubAuth === "success" && sessionId) {
       // パラメータにユーザー名がない場合は、セッションから取得を試みる
@@ -84,7 +85,7 @@ function ThankYouContent() {
       return;
     }
 
-    console.log("Checking GitHub auth...");
+    authLogger.log("Checking GitHub auth...");
     const {
       data: { user },
       error,
@@ -95,9 +96,9 @@ function ThankYouContent() {
       return;
     }
 
-    console.log("User data:", user);
-    console.log("User metadata:", user?.user_metadata);
-    console.log("App metadata:", user?.app_metadata);
+    authLogger.log("User data:", user);
+    authLogger.log("User metadata:", user?.user_metadata);
+    authLogger.log("App metadata:", user?.app_metadata);
 
     if (user && user.app_metadata?.provider === "github") {
       setGithubUser(user);
@@ -105,16 +106,16 @@ function ThankYouContent() {
       // GitHub認証成功後、自動的にリポジトリアクセスを付与
       const username =
         user.user_metadata?.user_name || user.user_metadata?.preferred_username;
-      console.log("GitHub username:", username);
+      authLogger.log("GitHub username:", username);
 
       if (username && sessionId) {
-        console.log("Linking GitHub account...");
+        authLogger.log("Linking GitHub account...");
         await handleGithubLink(username);
       } else {
-        console.log("Missing username or sessionId:", { username, sessionId });
+        authLogger.log("Missing username or sessionId:", { username, sessionId });
       }
     } else {
-      console.log("User not from GitHub provider or no user");
+      authLogger.log("User not from GitHub provider or no user");
     }
   };
 
@@ -154,11 +155,11 @@ function ThankYouContent() {
       return;
     }
 
-    console.log("Linking GitHub account:", { sessionId, username, email });
+    authLogger.log("Linking GitHub account:", { sessionId, username, email });
 
     try {
       const result = await linkGithubAccount(sessionId, username, email);
-      console.log("Link result:", result);
+      authLogger.log("Link result:", result);
 
       if (result.success) {
         setInvitationSent(true);

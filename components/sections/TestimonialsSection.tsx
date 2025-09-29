@@ -26,7 +26,7 @@ const testimonials = [
     role: "スタートアップCTO",
     company: "TechFlow株式会社",
     avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=tanaka&backgroundColor=b6e3f4",
     content:
       "Speed Build AIのおかげで開発時間が90%短縮されました！通常3週間かかるセットアップが5分で完了。認証、決済、データベースまで全て設定済みで、すぐにプロダクト開発に集中できました。",
     rating: 5,
@@ -39,7 +39,7 @@ const testimonials = [
     role: "フリーランス開発者",
     company: "個人事業主",
     avatar:
-      "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=sato&backgroundColor=c0aede",
     content:
       "1週間でMVPをリリースできました！Stripe決済とSupabase認証の統合が完璧で、コードの品質も素晴らしい。他のスターターキットとは比較にならないレベルです。",
     rating: 5,
@@ -52,7 +52,7 @@ const testimonials = [
     role: "シニアエンジニア",
     company: "DevWorks Inc.",
     avatar:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=yamada&backgroundColor=d1d4f9",
     content:
       "TypeScriptの型定義から、セキュリティ設定まで全てがプロダクション品質。チーム開発でも安心して使えるアーキテクチャで、新人エンジニアの学習にも最適です。",
     rating: 5,
@@ -65,7 +65,7 @@ const testimonials = [
     role: "プロダクトマネージャー",
     company: "InnoTech Solutions",
     avatar:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=suzuki&backgroundColor=ffd5dc",
     content:
       "競合より10倍速くリリースできました。市場投入までの時間短縮は競争優位性そのもの。Speed Build AIは単なるテンプレートではなく、ビジネス成功のためのツールです。",
     rating: 5,
@@ -78,7 +78,7 @@ const testimonials = [
     role: "テックリード",
     company: "StartupLab",
     avatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face",
+      "https://api.dicebear.com/7.x/avataaars/svg?seed=takahashi&backgroundColor=b6e3f4",
     content:
       "50個以上のプレミアムコンポーネントが全て使いやすく、デザインシステムも完璧。ダークモード対応やレスポンシブデザインで何十時間もの作業時間を節約できました。",
     rating: 5,

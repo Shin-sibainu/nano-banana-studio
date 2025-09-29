@@ -1,15 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { type ContentType } from "@/lib/gemini/client";
 import { type GenerateContentResult } from "@/lib/generation/helpers";
+
+// Static imports for critical components
 import { TemplateSelection } from "./TemplateSelection";
 import { GenerationForm } from "./GenerationForm";
-import { GeneratedContent } from "./GeneratedContent";
-import { GenerationSidebar } from "./GenerationSidebar";
+
+// Dynamic imports for non-critical components
+const GeneratedContent = dynamic(
+  () => import("./GeneratedContent").then((mod) => mod.GeneratedContent),
+  {
+    loading: () => <Skeleton className="h-[400px] w-full" />,
+    ssr: false,
+  }
+);
+
+const GenerationSidebar = dynamic(
+  () => import("./GenerationSidebar").then((mod) => mod.GenerationSidebar),
+  {
+    loading: () => (
+      <div className="space-y-6">
+        <Skeleton className="h-[200px] w-full" />
+        <Skeleton className="h-[300px] w-full" />
+      </div>
+    ),
+    ssr: true,
+  }
+);
 
 interface GeneratePageClientProps {
   initialCredits?: number;

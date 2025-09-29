@@ -24,9 +24,9 @@ async function SettingsDataWrapper() {
 
   return (
     <SettingsClient
-      initialProfile={userWithProfile.profile}
-      initialCredits={userWithProfile.credits}
-      initialSubscription={subscription}
+      initialProfile={userWithProfile.profile || undefined}
+      initialCredits={userWithProfile.credits || undefined}
+      initialSubscription={subscription || undefined}
       userEmail={userWithProfile.user.email || ""}
       paymentHistory={paymentHistoryResult.payments}
     />
