@@ -188,12 +188,12 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="text-center space-y-4"
+        className="text-center space-y-3 md:space-y-4 px-4"
       >
-        <h1 className="text-5xl font-bold bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-clip-text text-transparent">
           料金プラン
         </h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
           あなたのニーズに合わせた柔軟なプランをご用意。
           いつでもプラン変更・解約が可能です。
         </p>
@@ -204,18 +204,18 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className="grid grid-cols-2 md:grid-cols-4 gap-4"
+        className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
       >
         {stats.map((stat, index) => (
           <Card key={stat.label} className="border-border/50">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500/10 to-red-500/10">
-                  <stat.icon className="h-5 w-5 text-orange-500" />
+            <CardContent className="p-3 md:p-6">
+              <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4">
+                <div className="p-1.5 md:p-2 rounded-lg bg-gradient-to-br from-orange-500/10 to-red-500/10">
+                  <stat.icon className="h-4 w-4 md:h-5 md:w-5 text-orange-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  <p className="text-lg md:text-2xl font-bold">{stat.value}</p>
+                  <p className="text-[10px] md:text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </div>
             </CardContent>
@@ -228,9 +228,10 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="flex items-center justify-center gap-4"
+        className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4"
       >
         <Label htmlFor="billing" className={cn(
+          "text-sm md:text-base",
           billing === 'monthly' ? 'text-foreground' : 'text-muted-foreground'
         )}>
           月額プラン
@@ -241,15 +242,16 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
           onCheckedChange={(checked) => setBilling(checked ? 'yearly' : 'monthly')}
         />
         <Label htmlFor="billing" className={cn(
+          "text-sm md:text-base",
           billing === 'yearly' ? 'text-foreground' : 'text-muted-foreground'
         )}>
           <span>年額プラン</span>
-          <span className="ml-2 text-xs text-green-500 font-medium">2ヶ月分お得</span>
+          <span className="ml-1 sm:ml-2 text-[10px] sm:text-xs text-green-500 font-medium">2ヶ月分お得</span>
         </Label>
       </motion.div>
 
       {/* Pricing Cards */}
-      <div className="grid md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {plans.map((plan, index) => {
           const Icon = plan.icon;
           const isLoading = loadingPlan === plan.id;
@@ -263,7 +265,7 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
               transition={{ duration: 0.5, delay: 0.1 * (index + 1) }}
             >
               <Card className={cn(
-                'relative h-full transition-all duration-300 hover:scale-105',
+                'relative h-full transition-all duration-300 md:hover:scale-105',
                 plan.popular ? 'border-purple-500/50 shadow-lg shadow-purple-500/10' : 'border-border/50'
               )}>
                 {plan.badge && (
@@ -274,60 +276,60 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
                   </div>
                 )}
 
-                <CardHeader className="space-y-4">
+                <CardHeader className="space-y-3 md:space-y-4 p-4 md:p-6">
                   <div className="flex items-center justify-between">
-                    <div className={`p-3 rounded-xl bg-gradient-to-br ${plan.color} shadow-lg`}>
-                      <Icon className="h-6 w-6 text-white" />
+                    <div className={`p-2 md:p-3 rounded-xl bg-gradient-to-br ${plan.color} shadow-lg`}>
+                      <Icon className="h-5 w-5 md:h-6 md:w-6 text-white" />
                     </div>
                     {plan.popular && (
-                      <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20">
+                      <Badge className="bg-purple-500/10 text-purple-500 border-purple-500/20 text-xs">
                         人気
                       </Badge>
                     )}
                   </div>
 
                   <div>
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    <CardDescription>{plan.description}</CardDescription>
+                    <CardTitle className="text-xl md:text-2xl">{plan.name}</CardTitle>
+                    <CardDescription className="text-sm">{plan.description}</CardDescription>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1 md:space-y-2">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold">¥{currentPlan.price.toLocaleString()}</span>
-                      <span className="text-muted-foreground">/{billing === 'monthly' ? '月' : '年'}</span>
+                      <span className="text-3xl md:text-4xl font-bold">¥{currentPlan.price.toLocaleString()}</span>
+                      <span className="text-sm md:text-base text-muted-foreground">/{billing === 'monthly' ? '月' : '年'}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs md:text-sm text-muted-foreground">
                       {currentPlan.credits.toLocaleString()}クレジット/{billing === 'monthly' ? '月' : '年'}
                     </p>
                     {billing === 'yearly' && plan.yearly.savings && (
-                      <p className="text-sm text-green-500 font-medium">
+                      <p className="text-xs md:text-sm text-green-500 font-medium">
                         ¥{plan.yearly.savings.toLocaleString()}節約
                       </p>
                     )}
                   </div>
                 </CardHeader>
 
-                <CardContent className="space-y-4">
-                  <div className="space-y-3">
+                <CardContent className="space-y-3 md:space-y-4 p-4 md:p-6">
+                  <div className="space-y-2 md:space-y-3">
                     {plan.features.map((feature) => (
-                      <div key={feature.name} className="flex items-start gap-3">
+                      <div key={feature.name} className="flex items-start gap-2 md:gap-3">
                         {feature.included ? (
-                          <div className="rounded-full p-1 bg-green-500/10 mt-0.5">
+                          <div className="rounded-full p-0.5 md:p-1 bg-green-500/10 mt-0.5 flex-shrink-0">
                             <Check className="h-3 w-3 text-green-500" />
                           </div>
                         ) : (
-                          <div className="rounded-full p-1 bg-muted mt-0.5">
+                          <div className="rounded-full p-0.5 md:p-1 bg-muted mt-0.5 flex-shrink-0">
                             <X className="h-3 w-3 text-muted-foreground" />
                           </div>
                         )}
                         <div className="flex-1">
                           <p className={cn(
-                            'text-sm',
+                            'text-xs md:text-sm',
                             !feature.included && 'text-muted-foreground'
                           )}>
                             {feature.name}
                             {feature.value && (
-                              <span className="text-xs text-muted-foreground ml-1">
+                              <span className="text-[10px] md:text-xs text-muted-foreground ml-1">
                                 ({feature.value})
                               </span>
                             )}
@@ -338,7 +340,7 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
                   </div>
                 </CardContent>
 
-                <CardFooter>
+                <CardFooter className="p-4 md:p-6">
                   <Button
                     className={cn(
                       'w-full',
@@ -355,7 +357,7 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
                     ) : (
                       <>
                         プランを選択
-                        <ArrowRight className="ml-2 h-4 w-4" />
+                        <ArrowRight className="ml-2 h-3 w-3 md:h-4 md:w-4" />
                       </>
                     )}
                   </Button>
@@ -371,17 +373,17 @@ export default function PricingClient({ userEmail }: PricingClientProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
-        className="mt-12"
+        className="mt-8 md:mt-12"
       >
         <Card className="border-border/50">
-          <CardContent className="p-8">
-            <div className="flex items-start gap-4">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500/10 to-red-500/10">
-                <Info className="h-5 w-5 text-orange-500" />
+          <CardContent className="p-4 md:p-8">
+            <div className="flex flex-col md:flex-row items-start gap-3 md:gap-4">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500/10 to-red-500/10 flex-shrink-0">
+                <Info className="h-4 w-4 md:h-5 md:w-5 text-orange-500" />
               </div>
-              <div className="flex-1 space-y-4">
-                <h3 className="text-lg font-semibold">よくある質問</h3>
-                <div className="space-y-3 text-sm text-muted-foreground">
+              <div className="flex-1 space-y-3 md:space-y-4">
+                <h3 className="text-base md:text-lg font-semibold">よくある質問</h3>
+                <div className="space-y-2 md:space-y-3 text-xs md:text-sm text-muted-foreground">
                   <p>
                     <strong className="text-foreground">Q: いつでもプランを変更できますか？</strong><br />
                     A: はい、いつでもアップグレード・ダウングレードが可能です。日割り計算で調整されます。

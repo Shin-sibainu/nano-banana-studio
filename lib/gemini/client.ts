@@ -6,13 +6,12 @@ if (!process.env.GEMINI_API_KEY) {
 }
 
 // Gemini APIクライアントの作成
-export const genAI = new GoogleGenerativeAI(
-  process.env.GEMINI_API_KEY || ""
-);
+export const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-// 使用するモデル（Gemini 1.5 Flash - 高速で安価）
-export const model = genAI.getGenerativeModel({ 
-  model: "gemini-1.5-flash",
+// 使用するモデル（Gemini 2.0 Flash Experimental - 最新の実験版）
+// v1beta エンドポイントで利用可能なモデル
+export const model = genAI.getGenerativeModel({
+  model: "gemini-2.0-flash-exp",
   generationConfig: {
     temperature: 0.7,
     topK: 40,
@@ -22,7 +21,7 @@ export const model = genAI.getGenerativeModel({
 });
 
 // コンテンツタイプの定義
-export type ContentType = 
+export type ContentType =
   | "blog"
   | "article"
   | "email"
