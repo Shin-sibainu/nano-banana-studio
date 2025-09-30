@@ -1,18 +1,15 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { getCurrentUserWithProfile } from "@/app/actions/user";
-import { ImageGenerationClient } from "@/components/image/ImageGenerationClient";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// ユーザーデータ取得コンポーネント
-async function ImageGenerationWrapper() {
-  const userData = await getCurrentUserWithProfile();
-
-  return (
-    <ImageGenerationClient
-      initialCredits={userData?.credits?.total_credits || 0}
-    />
-  );
-}
+// Dynamic import for ImageGenerationClient
+const ImageGenerationClient = dynamic(
+  () => import("@/components/image/ImageGenerationClient").then(mod => mod.ImageGenerationClient),
+  {
+    loading: () => <ImageGenerationSkeleton />
+  }
+);
 
 // スケルトンローダーコンポーネント
 function ImageGenerationSkeleton() {
@@ -50,6 +47,17 @@ function ImageGenerationSkeleton() {
         </div>
       </div>
     </div>
+  );
+}
+
+// ユーザーデータ取得コンポーネント
+async function ImageGenerationWrapper() {
+  const userData = await getCurrentUserWithProfile();
+
+  return (
+    <ImageGenerationClient
+      initialCredits={userData?.credits?.total_credits || 0}
+    />
   );
 }
 

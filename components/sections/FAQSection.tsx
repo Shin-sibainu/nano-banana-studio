@@ -243,32 +243,26 @@ export function FAQSection() {
             </div>
 
             <h3 className="text-2xl md:text-3xl font-bold mb-4">
-              まだ質問がありますか？
+              開発者に直接相談しよう
             </h3>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Speed Build AIに関するご質問、技術的なサポート、カスタマイズのご相談など、
-              お気軽にお問い合わせください。専門チームが迅速にサポートいたします。
+              Speed Build
+              AIの開発者がX(Twitter)で技術相談や機能リクエストを受け付けています。
+              お気軽にDMやメンションでご連絡ください。
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 asChild
-                variant="outline"
-                size="lg"
-                className="border-2 gap-2"
-              >
-                <Link href="mailto:contact@speedbuild.dev">
-                  <Mail className="h-4 w-4" />
-                  メールで問い合わせ
-                </Link>
-              </Button>
-              <Button
-                asChild
                 size="lg"
                 className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <Link href="/contact">
-                  無料相談を予約 <ArrowRight className="h-4 w-4" />
+                <Link
+                  href="https://x.com/Shin_Engineer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  DMで相談する <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -276,19 +270,17 @@ export function FAQSection() {
             <div className="mt-8 pt-8 border-t border-border/50">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
                 <div className="text-center">
-                  <div className="font-semibold mb-1">📧 メールサポート</div>
-                  <div className="text-muted-foreground">24時間以内に返信</div>
+                  <div className="font-semibold mb-1">🐦 X(Twitter)</div>
+                  <div className="text-muted-foreground">迅速な返信</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold mb-1">📚 詳細ドキュメント</div>
-                  <div className="text-muted-foreground">
-                    包括的なガイド付き
-                  </div>
+                  <div className="font-semibold mb-1">💬 技術相談</div>
+                  <div className="text-muted-foreground">開発のアドバイス</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold mb-1">🎥 動画解説</div>
+                  <div className="font-semibold mb-1">🚀 機能リクエスト</div>
                   <div className="text-muted-foreground">
-                    5時間の詳細チュートリアル
+                    ご要望をお聞かせください
                   </div>
                 </div>
               </div>
