@@ -3,6 +3,8 @@ import { getCurrentUserWithProfile } from "@/app/actions/user";
 import { getGenerationHistory } from "@/app/actions/generate";
 import { GeneratePageClient } from "@/components/generate/GeneratePageClient";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Zap } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 function formatTimeAgo(date: string | Date): string {
   const now = new Date();
@@ -23,14 +25,23 @@ function formatTimeAgo(date: string | Date): string {
   }
 }
 
-// ユーザーデータ取得コンポーネント
-async function UserDataSection() {
+// クレジットバッジコンポーネント（独立してストリーミング）
+async function CreditsBadge() {
   const userData = await getCurrentUserWithProfile();
-  return userData?.credits?.total_credits || 0;
+  const credits = userData?.credits?.total_credits || 0;
+
+  return (
+    <Badge variant="outline" className="border-orange-500/20 px-4 py-2">
+      <Zap className="h-4 w-4 mr-2 text-orange-500" />
+      <span className="text-sm font-medium">
+        残り {credits} クレジット
+      </span>
+    </Badge>
+  );
 }
 
-// 履歴データ取得コンポーネント
-async function HistorySection() {
+// サイドバーコンテンツ（履歴と統計）
+async function SidebarContent() {
   const historyData = await getGenerationHistory(10, 0);
 
   // 今日の使用統計を計算
@@ -66,7 +77,26 @@ async function HistorySection() {
   };
 }
 
-// ローディングコンポーネント
+// GeneratePageWrapperを修正してストリーミング対応
+async function GeneratePageContent() {
+  // すぐに利用可能なデータ
+  const userData = await getCurrentUserWithProfile();
+  const initialCredits = userData?.credits?.total_credits || 0;
+
+  // 履歴は並列で取得
+  const sidebarDataPromise = SidebarContent();
+  const sidebarData = await sidebarDataPromise;
+
+  return (
+    <GeneratePageClient
+      initialCredits={initialCredits}
+      recentHistory={sidebarData.recentHistory}
+      usageStats={sidebarData.usageStats}
+    />
+  );
+}
+
+// ローディングスケルトン
 function GeneratePageSkeleton() {
   return (
     <div className="space-y-6 p-6">
@@ -84,31 +114,10 @@ function GeneratePageSkeleton() {
 }
 
 // メインコンポーネント（ストリーミング対応）
-export default async function GeneratePage() {
+export default function GeneratePage() {
   return (
     <Suspense fallback={<GeneratePageSkeleton />}>
-      <GeneratePageWrapper />
+      <GeneratePageContent />
     </Suspense>
-  );
-}
-
-// ラッパーコンポーネント
-async function GeneratePageWrapper() {
-  // 並列でデータ取得を開始
-  const creditsPromise = UserDataSection();
-  const historyPromise = HistorySection();
-
-  // 並列で待機
-  const [credits, historyData] = await Promise.all([
-    creditsPromise,
-    historyPromise,
-  ]);
-
-  return (
-    <GeneratePageClient
-      initialCredits={credits}
-      recentHistory={historyData.recentHistory}
-      usageStats={historyData.usageStats}
-    />
   );
 }

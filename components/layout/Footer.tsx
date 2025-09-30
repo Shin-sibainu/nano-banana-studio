@@ -35,17 +35,15 @@ const resourceLinks = [
 ];
 
 const socialLinks = [
-  { icon: Github, href: "https://github.com/speedbuild", label: "GitHub" },
-  { icon: Twitter, href: "https://twitter.com/speedbuild", label: "Twitter" },
   {
-    icon: Linkedin,
-    href: "https://linkedin.com/company/speedbuild",
-    label: "LinkedIn",
+    icon: Twitter,
+    href: "https://x.com/Shin_Engineer",
+    label: "X (Twitter)",
   },
   {
-    icon: MessageCircle,
-    href: "https://discord.gg/speedbuild",
-    label: "Discord",
+    icon: Github,
+    href: "https://github.com/Shin-sibainu",
+    label: "X (Twitter)",
   },
 ];
 
@@ -130,9 +128,7 @@ export function Footer() {
                 asChild
                 className="gap-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <Link
-                  href="#pricing"
-                >
+                <Link href="#pricing">
                   Speed Build AIを利用する <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>

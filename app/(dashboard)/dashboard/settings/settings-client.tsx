@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { type UserProfile, type UserCredits } from "@/lib/dal/user";
+import { UserSubscription, PaymentHistory } from "@/lib/types";
 import {
   Card,
   CardContent,
@@ -60,9 +62,9 @@ const planDetails = {
 };
 
 interface SettingsClientProps {
-  initialProfile: any;
-  initialCredits: any;
-  initialSubscription: any;
+  initialProfile?: UserProfile;
+  initialCredits?: UserCredits;
+  initialSubscription?: UserSubscription;
   userEmail: string;
   paymentHistory?: any[];
 }
@@ -126,7 +128,9 @@ export default function SettingsClient({
   };
 
   // Get plan details
-  const planName = initialSubscription?.subscription_plans?.name || "starter";
+  const planName = typeof initialSubscription?.subscription_plans === 'string'
+    ? initialSubscription.subscription_plans
+    : (initialSubscription?.subscription_plans as any)?.name || "starter";
   const currentPlan =
     planDetails[planName as keyof typeof planDetails] || planDetails.starter;
   const PlanIcon = currentPlan.icon;
@@ -136,7 +140,7 @@ export default function SettingsClient({
   const bonusCredits = initialCredits?.bonus_credits || 0;
   const totalCredits = currentCredits + bonusCredits;
   const planCredits =
-    initialSubscription?.subscription_plans?.monthly_credits ||
+    (initialSubscription?.subscription_plans as any)?.monthly_credits ||
     currentPlan.credits;
   const usedCredits = planCredits - totalCredits;
 
@@ -288,7 +292,7 @@ export default function SettingsClient({
                         </div>
                         <div>
                           <h3 className="text-lg font-semibold">
-                            {initialSubscription.subscription_plans
+                            {(initialSubscription.subscription_plans as any)
                               ?.display_name || currentPlan.name}
                             プラン
                           </h3>

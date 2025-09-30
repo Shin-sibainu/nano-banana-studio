@@ -1,5 +1,5 @@
 import { stripe } from "@/lib/stripe/server";
-import { requireAuth } from "./auth";
+import { requireAuth, getAuthenticatedUser } from "./auth";
 import { getUserProfile, updateUserProfile } from "./user";
 
 export interface CheckoutSessionData {
@@ -111,7 +111,12 @@ export async function createPortalSession(): Promise<{
  */
 export async function getPaymentHistory(limit = 10) {
   try {
-    const user = await requireAuth();
+    const user = await getAuthenticatedUser();
+
+    if (!user) {
+      return { payments: [], error: null };
+    }
+
     const profile = await getUserProfile(user.id);
 
     if (!profile?.stripe_customer_id) {
@@ -144,7 +149,16 @@ export async function getPaymentHistory(limit = 10) {
  */
 export async function getSubscriptionStatus() {
   try {
-    const user = await requireAuth();
+    const user = await getAuthenticatedUser();
+
+    if (!user) {
+      return {
+        hasSubscription: false,
+        subscription: null,
+        error: null,
+      };
+    }
+
     const profile = await getUserProfile(user.id);
 
     if (!profile?.stripe_customer_id) {
