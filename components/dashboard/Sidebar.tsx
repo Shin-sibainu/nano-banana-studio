@@ -24,15 +24,18 @@ import Link from "next/link";
 interface DashboardSidebarProps {
   currentCredits?: number;
   maxCredits?: number;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 export function DashboardSidebar({
   currentCredits = 0,
   maxCredits = 100,
+  mobileOpen = false,
+  onMobileClose,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = async () => {
     const { createClient } = require("@/lib/supabase/client");
@@ -78,18 +81,14 @@ export function DashboardSidebar({
     },
   ];
 
+  const handleMobileClose = () => {
+    if (onMobileClose) {
+      onMobileClose();
+    }
+  };
+
   return (
     <>
-      {/* Mobile menu button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="md:hidden fixed top-5 left-4 z-[60]"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <Menu className="h-5 w-5" />
-      </Button>
-
       {/* Desktop Sidebar */}
       <motion.aside
         initial={{ x: -280, opacity: 0 }}
@@ -157,9 +156,9 @@ export function DashboardSidebar({
       {/* Mobile Sidebar */}
       <motion.aside
         initial={{ x: -280 }}
-        animate={{ x: isOpen ? 0 : -280 }}
+        animate={{ x: mobileOpen ? 0 : -280 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="fixed md:hidden top-0 left-0 z-40 h-screen w-64 bg-card border-r border-border shadow-xl"
+        className="fixed md:hidden top-0 left-0 z-50 h-screen w-64 bg-card border-r border-border shadow-xl"
       >
         <div className="flex h-full flex-col">
           {/* Close button for mobile */}
@@ -168,7 +167,7 @@ export function DashboardSidebar({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsOpen(false)}
+              onClick={handleMobileClose}
             >
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -186,7 +185,7 @@ export function DashboardSidebar({
                   item={item}
                   isActive={isActive}
                   index={index}
-                  onClick={() => setIsOpen(false)}
+                  onClick={handleMobileClose}
                 />
               );
             })}
@@ -223,13 +222,13 @@ export function DashboardSidebar({
       </motion.aside>
 
       {/* Mobile overlay */}
-      {isOpen && (
+      {mobileOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm md:hidden"
-          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm md:hidden"
+          onClick={handleMobileClose}
         />
       )}
     </>

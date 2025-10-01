@@ -1,3 +1,8 @@
+---
+agent: .claude/agents/codebase-refactor.md
+subagent_type: codebase-refactor
+---
+
 # /refactor
 
 Launches the codebase refactoring agent to systematically analyze and improve code quality across the entire project.
