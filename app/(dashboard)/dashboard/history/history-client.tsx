@@ -194,7 +194,7 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
     <div className="space-y-8">
       {/* Statistics */}
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -247,7 +247,7 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
           <CardTitle>フィルター</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="search">検索</Label>
               <div className="relative">
@@ -310,22 +310,22 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
               transition={{ duration: 0.3, delay: index * 0.05 }}
             >
               <Card className="hover:border-muted-foreground/50 transition-colors">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between gap-4">
+                <CardContent className="p-4 md:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="flex-1 space-y-3">
                       <div className="flex items-start gap-3">
-                        <div className={`p-2 rounded-lg bg-gradient-to-br ${getTypeColor(item.content_type)} text-white`}>
+                        <div className={`p-2 rounded-lg bg-gradient-to-br ${getTypeColor(item.content_type)} text-white flex-shrink-0`}>
                           <Icon className="h-4 w-4" />
                         </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold">{item.topic}</h3>
-                            <Badge variant="secondary">{typeLabels[item.content_type] || item.content_type}</Badge>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <h3 className="font-semibold truncate">{item.topic}</h3>
+                            <Badge variant="secondary" className="flex-shrink-0">{typeLabels[item.content_type] || item.content_type}</Badge>
                             {item.config?.model && (
-                              <Badge variant="outline">{item.config.model}</Badge>
+                              <Badge variant="outline" className="hidden sm:inline-flex flex-shrink-0">{item.config.model}</Badge>
                             )}
                             {item.config?.language && (
-                              <Badge variant="outline">{item.config.language}</Badge>
+                              <Badge variant="outline" className="hidden sm:inline-flex flex-shrink-0">{item.config.language}</Badge>
                             )}
                           </div>
                           {item.config && (
@@ -336,7 +336,7 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
                           <div className="mt-2 p-3 bg-muted/30 rounded-lg">
                             <p className="text-sm line-clamp-3 whitespace-pre-wrap">{item.content}</p>
                           </div>
-                          <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-2 md:gap-4 mt-3 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
                               {formatDate(item.created_at)}
@@ -344,13 +344,15 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
                             {item.tokens_used && (
                               <span className="flex items-center gap-1">
                                 <Sparkles className="h-3 w-3" />
-                                {item.tokens_used} トークン
+                                <span className="hidden sm:inline">{item.tokens_used} トークン</span>
+                                <span className="sm:hidden">{item.tokens_used}T</span>
                               </span>
                             )}
                             {item.credits_used && (
                               <span className="flex items-center gap-1">
                                 <TrendingUp className="h-3 w-3" />
-                                {item.credits_used} クレジット
+                                <span className="hidden sm:inline">{item.credits_used} クレジット</span>
+                                <span className="sm:hidden">{item.credits_used}C</span>
                               </span>
                             )}
                           </div>
@@ -358,28 +360,31 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-8 w-8 sm:h-10 sm:w-10"
                         onClick={() => handleViewDetail(item)}
                       >
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-8 w-8 sm:h-10 sm:w-10"
                         onClick={() => handleCopy(item.content)}
                       >
-                        <Copy className="h-4 w-4" />
+                        <Copy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-8 w-8 sm:h-10 sm:w-10"
                         onClick={() => handleDelete(item.id)}
                         disabled={deletingId === item.id}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </Button>
                     </div>
                   </div>
@@ -407,7 +412,7 @@ export default function HistoryClient({ initialHistory, initialStats }: HistoryC
 
       {/* Detail Dialog */}
       <Dialog open={showDetail} onOpenChange={setShowDetail}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-[95vw] sm:max-w-4xl max-h-[80vh] overflow-y-auto">
           {selectedItem && (
             <>
               <DialogHeader>

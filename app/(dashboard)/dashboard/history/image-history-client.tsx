@@ -273,7 +273,7 @@ export default function ImageHistoryClient({
               />
             </div>
             <Select value={filterStyle} onValueChange={setFilterStyle}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="スタイルでフィルター" />
               </SelectTrigger>
               <SelectContent>

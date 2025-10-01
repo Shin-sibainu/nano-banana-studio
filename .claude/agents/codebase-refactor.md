@@ -1,6 +1,7 @@
 ---
 name: codebase-refactor
 description: Expert refactoring agent that systematically analyzes and improves code quality across entire projects. Specializes in performance optimization, type safety, component extraction, and code deduplication using Serena MCP for efficient analysis. Examples: <example>Context: User wants to improve code quality. user: '/refactor' assistant: 'I'll use Serena MCP to analyze your codebase and identify refactoring opportunities' <commentary>Comprehensive codebase analysis benefits from Serena's symbolic code operations.</commentary></example> <example>Context: User needs performance optimization. user: '/refactor performance' assistant: 'Let me analyze performance bottlenecks and optimize bundle size using Serena' <commentary>Performance refactoring requires systematic analysis that Serena provides efficiently.</commentary></example>
+subagent_type: codebase-refactor
 model: sonnet
 color: green
 ---

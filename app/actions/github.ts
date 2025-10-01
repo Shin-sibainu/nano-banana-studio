@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Octokit } from "@octokit/rest";
 
@@ -10,6 +11,44 @@ const octokit = new Octokit({
 const REPO_OWNER = process.env.GITHUB_REPO_OWNER || "Shin-sibainu";
 const REPO_NAME = process.env.GITHUB_REPO_NAME || "speed-build-ai-template";
 
+// Zodバリデーションスキーマ
+const LinkGithubSchema = z.object({
+  sessionId: z.string().uuid("無効なセッションIDです"),
+  githubUsername: z
+    .string()
+    .min(1, "GitHubユーザー名は必須です")
+    .max(39, "GitHubユーザー名は39文字以内である必要があります")
+    .regex(
+      /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/,
+      "無効なGitHubユーザー名です。英数字とハイフンのみ使用できます。"
+    ),
+  githubEmail: z
+    .string()
+    .email("無効なメールアドレスです")
+    .optional()
+    .or(z.literal("")),
+});
+
+const SubmitGithubUsernameSchema = z.object({
+  sessionId: z.string().uuid("無効なセッションIDです"),
+  githubUsername: z
+    .string()
+    .min(1, "GitHubユーザー名は必須です")
+    .max(39, "GitHubユーザー名は39文字以内である必要があります")
+    .regex(
+      /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/,
+      "無効なGitHubユーザー名です。英数字とハイフンのみ使用できます。"
+    ),
+});
+
+const VerifyPurchaseSchema = z.object({
+  sessionId: z.string().uuid("無効なセッションIDです"),
+});
+
+const RevokeAccessSchema = z.object({
+  purchaseId: z.string().uuid("無効な購入IDです"),
+});
+
 /**
  * GitHub認証後、自動的にリポジトリアクセス権を付与
  */
@@ -18,6 +57,20 @@ export async function linkGithubAccount(
   githubUsername: string,
   githubEmail?: string
 ): Promise<{ success: boolean; error?: string }> {
+  // 入力バリデーション
+  const validation = LinkGithubSchema.safeParse({
+    sessionId,
+    githubUsername,
+    githubEmail,
+  });
+
+  if (!validation.success) {
+    return {
+      success: false,
+      error: validation.error.errors[0].message,
+    };
+  }
+
   try {
     const supabase = createAdminClient();
     if (!supabase) {
@@ -116,6 +169,19 @@ export async function submitGithubUsername(
   sessionId: string,
   githubUsername: string
 ): Promise<{ success: boolean; error?: string }> {
+  // 入力バリデーション
+  const validation = SubmitGithubUsernameSchema.safeParse({
+    sessionId,
+    githubUsername,
+  });
+
+  if (!validation.success) {
+    return {
+      success: false,
+      error: validation.error.errors[0].message,
+    };
+  }
+
   try {
     const supabase = createAdminClient();
     if (!supabase) {
@@ -206,6 +272,16 @@ export async function submitGithubUsername(
 export async function verifyPurchase(
   sessionId: string
 ): Promise<{ success: boolean; data?: any; error?: string }> {
+  // 入力バリデーション
+  const validation = VerifyPurchaseSchema.safeParse({ sessionId });
+
+  if (!validation.success) {
+    return {
+      success: false,
+      error: validation.error.errors[0].message,
+    };
+  }
+
   try {
     const supabase = createAdminClient();
     if (!supabase) {
@@ -235,6 +311,16 @@ export async function verifyPurchase(
 export async function revokeGithubAccess(
   purchaseId: string
 ): Promise<{ success: boolean; error?: string }> {
+  // 入力バリデーション
+  const validation = RevokeAccessSchema.safeParse({ purchaseId });
+
+  if (!validation.success) {
+    return {
+      success: false,
+      error: validation.error.errors[0].message,
+    };
+  }
+
   try {
     const supabase = createAdminClient();
     if (!supabase) {

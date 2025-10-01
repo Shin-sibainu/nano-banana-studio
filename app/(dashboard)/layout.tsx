@@ -1,7 +1,7 @@
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { DashboardSidebar } from "@/components/dashboard/Sidebar";
+import { FeedbackButton } from "@/components/dashboard/FeedbackButton";
+import { DashboardLayoutClient } from "@/components/dashboard/DashboardLayoutClient";
 import {
   getCurrentUserWithProfile,
   getCurrentUserSubscription,
@@ -36,19 +36,15 @@ export default async function DashboardLayout({
       </div>
 
       <div className="flex flex-col h-full">
-        <DashboardHeader />
-        <div className="flex flex-1 overflow-hidden">
-          <DashboardSidebar
-            currentCredits={totalCredits}
-            maxCredits={planCredits}
-          />
-          <main className="flex-1 overflow-y-auto bg-background">
-            <div className="container max-w-7xl mx-auto p-6 lg:p-8">
-              {children}
-            </div>
-          </main>
-        </div>
+        <DashboardLayoutClient
+          currentCredits={totalCredits}
+          maxCredits={planCredits}
+          userData={userWithProfile}
+        >
+          {children}
+        </DashboardLayoutClient>
       </div>
+      <FeedbackButton />
       <Toaster />
     </div>
   );
