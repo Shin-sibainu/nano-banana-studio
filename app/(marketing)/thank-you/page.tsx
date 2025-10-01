@@ -23,6 +23,7 @@ import {
   AlertCircle,
   Loader2,
   Shield,
+  Twitter,
 } from "lucide-react";
 import { verifyPurchase, linkGithubAccount } from "@/app/actions/github";
 import Link from "next/link";
@@ -112,7 +113,10 @@ function ThankYouContent() {
         authLogger.log("Linking GitHub account...");
         await handleGithubLink(username);
       } else {
-        authLogger.log("Missing username or sessionId:", { username, sessionId });
+        authLogger.log("Missing username or sessionId:", {
+          username,
+          sessionId,
+        });
       }
     } else {
       authLogger.log("User not from GitHub provider or no user");
@@ -460,21 +464,21 @@ function ThankYouContent() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Book className="h-5 w-5" />
-                  リソース
+                  Githubリポジトリにアクセスできない場合
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-3">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start"
-                    onClick={() =>
-                      (window.location.href = `mailto:support@example.com?subject=Speed Build AI - 購入ID: ${sessionId}`)
-                    }
+                  <Link
+                    href="https://x.com/Shin_Engineer"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <Mail className="mr-2 h-4 w-4" />
-                    サポートに連絡
-                  </Button>
+                    <Button variant="outline" className="w-full justify-start">
+                      <Twitter className="mr-2 h-4 w-4" />
+                      開発者のDMへ問い合わせる
+                    </Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
