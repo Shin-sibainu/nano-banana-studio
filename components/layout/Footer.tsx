@@ -250,7 +250,7 @@ export function Footer() {
               Made with <Heart className="h-4 w-4 text-red-500 fill-red-500" />{" "}
               in Japan
             </div>
-            <div className="flex space-x-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
               <Link
                 href="/privacy"
                 className="hover:text-foreground transition-colors"
@@ -262,6 +262,12 @@ export function Footer() {
                 className="hover:text-foreground transition-colors"
               >
                 利用規約
+              </Link>
+              <Link
+                href="/legal"
+                className="hover:text-foreground transition-colors"
+              >
+                特定商取引法に基づく表記
               </Link>
             </div>
           </div>

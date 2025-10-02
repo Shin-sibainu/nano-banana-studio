@@ -30,10 +30,11 @@ import Link from "next/link";
 
 const pricingPlans = [
   {
-    name: "テンプレートのみ",
+    name: "スタートアップテンプレート",
     description: "すぐに開発を始めたい方向け",
-    price: "¥24,900",
-    originalPrice: null,
+    price: "¥29,800",
+    discountedPrice: "¥20,860",
+    discountPercent: "30%OFF",
     popular: false,
     // Stripe価格ID（環境変数から取得、またはダミー値）
     stripePriceId:
@@ -42,7 +43,7 @@ const pricingPlans = [
     paymentMode: "payment" as const, // 買い切り
     features: [
       "🚀 フルテンプレート提供",
-      "💻 Next.js 14 + TypeScript",
+      "💻 Next.js 15 + TypeScript",
       "🔐 Supabase認証・DB完備",
       "💳 Stripe決済システム",
       "🎨 50+ プレミアムコンポーネント",
@@ -60,17 +61,18 @@ const pricingPlans = [
     borderColor: "border-blue-500/20",
   },
   {
-    name: "使い方ガイド付き",
+    name: "完全マスターパック",
     description: "確実に成功させたい方向け",
-    price: "¥29,800",
-    originalPrice: "¥39,800",
+    price: "¥42,800",
+    discountedPrice: "¥29,960",
+    discountPercent: "30%OFF",
     popular: true,
     // Stripe価格ID（環境変数から取得、またはダミー値）
     stripePriceId:
       process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_GUIDE || "price_xxxxxxxxxxxxxxx",
     paymentMode: "payment" as const, // 買い切り
     features: [
-      "✨ テンプレートのみプランの全機能",
+      "✨ スタートアップテンプレートの全機能",
       "🎬 1時間の詳細動画解説",
       "📖 完全セットアップガイド",
       "📚 コンポーネント使用例集",
@@ -182,7 +184,7 @@ export function PricingSection() {
           <div className="inline-flex items-center px-4 py-2 mb-6 bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-full">
             <Star className="h-4 w-4 text-orange-500 mr-2" />
             <span className="text-sm font-semibold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              特別価格で提供中
+              🔥 早期購入者限定30%OFF特典（自動適用中）
             </span>
           </div>
 
@@ -287,19 +289,39 @@ export function PricingSection() {
                   </div>
 
                   <div className="mb-6">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-bold">{plan.price}</span>
-                      {plan.originalPrice && (
-                        <span className="text-lg text-muted-foreground line-through">
-                          {plan.originalPrice}
-                        </span>
-                      )}
+                    {/* 早期割引バッジ */}
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-3 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-full">
+                      <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                        🎉 早期購入者限定特典
+                      </span>
                     </div>
-                    {plan.originalPrice && (
-                      <div className="text-sm text-green-600 font-semibold">
-                        30%オフ 期間限定
+
+                    {/* 割引表示 */}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-bold rounded-full shadow-lg">
+                        {plan.discountPercent}
                       </div>
-                    )}
+                      <span className="text-lg text-muted-foreground line-through">
+                        {plan.price}
+                      </span>
+                    </div>
+
+                    {/* 割引後価格 */}
+                    <div className="flex items-baseline gap-2 mb-3">
+                      <span className="text-5xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                        {plan.discountedPrice}
+                      </span>
+                      <span className="text-muted-foreground">/買い切り</span>
+                    </div>
+
+                    {/* お得額表示 */}
+                    <div className="flex items-center gap-2 p-2 bg-green-500/10 border border-green-500/20 rounded-lg w-fit">
+                      <Zap className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <span className="text-sm font-semibold text-green-600 dark:text-green-400">
+                        ¥{parseInt(plan.price.replace(/[¥,]/g, "")) - parseInt(plan.discountedPrice.replace(/[¥,]/g, ""))}もお得！
+                      </span>
+                    </div>
                   </div>
                 </CardHeader>
 
