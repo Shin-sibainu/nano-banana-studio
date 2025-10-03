@@ -13,7 +13,7 @@ const REPO_NAME = process.env.GITHUB_REPO_NAME || "speed-build-ai-template";
 
 // Zodバリデーションスキーマ
 const LinkGithubSchema = z.object({
-  sessionId: z.string().uuid("無効なセッションIDです"),
+  sessionId: z.string().min(1, "セッションIDは必須です"),
   githubUsername: z
     .string()
     .min(1, "GitHubユーザー名は必須です")
@@ -30,7 +30,7 @@ const LinkGithubSchema = z.object({
 });
 
 const SubmitGithubUsernameSchema = z.object({
-  sessionId: z.string().uuid("無効なセッションIDです"),
+  sessionId: z.string().min(1, "セッションIDは必須です"),
   githubUsername: z
     .string()
     .min(1, "GitHubユーザー名は必須です")
@@ -42,7 +42,7 @@ const SubmitGithubUsernameSchema = z.object({
 });
 
 const VerifyPurchaseSchema = z.object({
-  sessionId: z.string().uuid("無効なセッションIDです"),
+  sessionId: z.string().min(1, "セッションIDは必須です"),
 });
 
 const RevokeAccessSchema = z.object({

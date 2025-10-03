@@ -3,7 +3,7 @@
 AI を活用した画像生成 SaaS アプリケーションのフルスタックテンプレート。Stripe 決済、Supabase 認証、MCP 統合済み。
 
 > ⚠️ **このリポジトリは購入者限定のプライベートリポジトリです**
-> アクセスには購入と GitHub 認証が必要です。[購入はこちら](https://your-domain.com)
+> アクセスには購入と GitHub 認証が必要です。[購入はこちら](https://speed-build-ai.com/)
 
 ![Speed Build AI](https://img.shields.io/badge/Next.js-15.5-black?style=flat-square&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)
@@ -66,6 +66,10 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 STRIPE_SECRET_KEY=sk_test_xxx
 STRIPE_WEBHOOK_SECRET=whsec_xxx
+
+# Stripe価格ID（買い切り商品）
+STRIPE_PRICE_ID_TEMPLATE=price_xxxx  # スタートアップテンプレート ¥34,900
+STRIPE_PRICE_ID_GUIDE=price_xxxx     # 完全マスターパック ¥39,800
 
 # Google Gemini API
 GEMINI_API_KEY=your_gemini_api_key
@@ -183,16 +187,20 @@ Stripe Dashboard で商品を作成し、価格 ID を取得：
 3. 商品名と価格を設定
 4. 価格 ID をコピー（`price_xxx`形式）
 
-### 5️⃣ MCP サーバーの設定（オプション）
+### 5️⃣ Cloudflare R2 の設定（画像ストレージ）
 
-Claude Code を使用する場合：
+画像生成機能を使用する場合、Cloudflare R2 をストレージとして設定：
 
-```bash
-# .mcp.jsonファイルを作成
-cp .mcp.json.example .mcp.json
-
-# APIキーを設定（.mcp.jsonを編集）
+```env
+# Cloudflare R2設定
+R2_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID=your_r2_access_key_id
+R2_SECRET_ACCESS_KEY=your_r2_secret_access_key
+R2_BUCKET_NAME=your-bucket-name
+R2_PUBLIC_URL=https://your-r2-public-domain.com
 ```
+
+詳細は[Cloudflare R2 ドキュメント](https://developers.cloudflare.com/r2/)を参照してください。
 
 ### 6️⃣ 開発サーバーの起動
 
@@ -330,7 +338,7 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID > lib/database.ty
 
 1. [Issues](https://github.com/Shin-sibainu/Speed-Build-AI/issues)を確認
 2. 新しい Issue を作成
-3. サポートメールで質問: support@example.com
+3. Twitter DM で質問: [@Shin_Engineer](https://x.com/Shin_Engineer)
 
 ## 📄 ライセンス
 

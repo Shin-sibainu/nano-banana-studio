@@ -133,8 +133,8 @@ export function Footer() {
                 </Link>
               </Button>
               <Button asChild variant="outline" className="border-2">
-                <Link href="mailto:contact@speedbuild.dev">
-                  <Mail className="h-4 w-4 mr-2" />
+                <Link href="https://x.com/Shin_Engineer" target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-4 w-4 mr-2" />
                   お問い合わせ
                 </Link>
               </Button>

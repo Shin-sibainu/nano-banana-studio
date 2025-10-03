@@ -72,7 +72,7 @@ export async function createCheckoutSession(
       success_url: mode === "payment"
         ? `${process.env.NEXT_PUBLIC_APP_URL}/thank-you?session_id={CHECKOUT_SESSION_ID}`
         : `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/welcome?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?payment=cancelled`,
+      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/#pricing`,
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       // メタデータに価格IDを含める（Webhookで使用）
