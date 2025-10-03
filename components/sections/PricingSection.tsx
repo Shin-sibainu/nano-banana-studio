@@ -28,25 +28,26 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 
-const pricingPlans = [
+interface PricingSectionProps {
+  templatePriceId: string;
+  guidePriceId: string;
+}
+
+const createPricingPlans = (templatePriceId: string, guidePriceId: string) => [
   {
     name: "スタートアップテンプレート",
     description: "すぐに開発を始めたい方向け",
-    price: "¥29,800",
-    discountedPrice: "¥20,860",
+    price: "¥49,800",
+    discountedPrice: "¥34,900",
     discountPercent: "30%OFF",
     popular: false,
-    // Stripe価格ID（環境変数から取得、またはダミー値）
-    stripePriceId:
-      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_TEMPLATE ||
-      "price_xxxxxxxxxxxxxxx",
+    stripePriceId: templatePriceId,
     paymentMode: "payment" as const, // 買い切り
     features: [
       "🚀 フルテンプレート提供",
       "💻 Next.js 15 + TypeScript",
       "🔐 Supabase認証・DB完備",
       "💳 Stripe決済システム",
-      "🎨 50+ プレミアムコンポーネント",
       "📊 ダッシュボードテンプレート",
       "🌙 ダークモード対応",
       "📱 レスポンシブデザイン",
@@ -63,25 +64,22 @@ const pricingPlans = [
   {
     name: "完全マスターパック",
     description: "確実に成功させたい方向け",
-    price: "¥42,800",
-    discountedPrice: "¥29,960",
-    discountPercent: "30%OFF",
+    price: "¥59,800",
+    discountedPrice: "¥39,800",
+    discountPercent: "33%OFF",
     popular: true,
-    // Stripe価格ID（環境変数から取得、またはダミー値）
-    stripePriceId:
-      process.env.NEXT_PUBLIC_STRIPE_PRICE_ID_GUIDE || "price_xxxxxxxxxxxxxxx",
+    stripePriceId: guidePriceId,
     paymentMode: "payment" as const, // 買い切り
     features: [
       "✨ スタートアップテンプレートの全機能",
       "🎬 1時間の詳細動画解説",
       "📖 完全セットアップガイド",
-      "📚 コンポーネント使用例集",
       "🔧 カスタマイズ方法解説",
       "💡 ベストプラクティス集",
       "📧 30日間メールサポート",
       "🎯 実装のコツとテクニック",
       "🚀 最速デプロイ手順書",
-      "💰 収益化戦略ガイド",
+      "💰 実際のアプリの実例紹介",
     ],
     icon: <Crown className="h-6 w-6" />,
     cta: "今すぐ購入",
@@ -116,11 +114,17 @@ const testimonials = [
   },
 ];
 
-export function PricingSection() {
+export function PricingSection({
+  templatePriceId,
+  guidePriceId,
+}: PricingSectionProps) {
   const router = useRouter();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [email, setEmail] = useState("");
+
+  const pricingPlans = createPricingPlans(templatePriceId, guidePriceId);
+
   const [selectedPlan, setSelectedPlan] = useState<
     (typeof pricingPlans)[0] | null
   >(null);
@@ -289,14 +293,6 @@ export function PricingSection() {
                   </div>
 
                   <div className="mb-6">
-                    {/* 早期割引バッジ */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-3 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-full">
-                      <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
-                        🎉 早期購入者限定特典
-                      </span>
-                    </div>
-
                     {/* 割引表示 */}
                     <div className="flex items-center gap-3 mb-4">
                       <div className="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-bold rounded-full shadow-lg">
@@ -308,19 +304,11 @@ export function PricingSection() {
                     </div>
 
                     {/* 割引後価格 */}
-                    <div className="flex items-baseline gap-2 mb-3">
+                    <div className="flex items-baseline gap-2">
                       <span className="text-5xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
                         {plan.discountedPrice}
                       </span>
                       <span className="text-muted-foreground">/買い切り</span>
-                    </div>
-
-                    {/* お得額表示 */}
-                    <div className="flex items-center gap-2 p-2 bg-green-500/10 border border-green-500/20 rounded-lg w-fit">
-                      <Zap className="h-4 w-4 text-green-600 dark:text-green-400" />
-                      <span className="text-sm font-semibold text-green-600 dark:text-green-400">
-                        ¥{parseInt(plan.price.replace(/[¥,]/g, "")) - parseInt(plan.discountedPrice.replace(/[¥,]/g, ""))}もお得！
-                      </span>
                     </div>
                   </div>
                 </CardHeader>

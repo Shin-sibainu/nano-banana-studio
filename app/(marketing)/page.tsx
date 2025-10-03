@@ -37,6 +37,10 @@ export const metadata: Metadata = {
 };
 
 export default function MarketingPage() {
+  // Stripe価格IDをサーバーサイドで取得
+  const templatePriceId = process.env.STRIPE_PRICE_ID_TEMPLATE || "";
+  const guidePriceId = process.env.STRIPE_PRICE_ID_GUIDE || "";
+
   return (
     <>
       <Header />
@@ -44,7 +48,10 @@ export default function MarketingPage() {
       <FeaturesSection />
       <BenefitsSection />
       <MCPSection />
-      <PricingSection />
+      <PricingSection
+        templatePriceId={templatePriceId}
+        guidePriceId={guidePriceId}
+      />
       <TestimonialsSection />
       <FAQSection />
       <Footer />
